@@ -11,8 +11,8 @@ phase only after that.
 
 ## Phase 1: Setup
 
-- [ ] T001 Add the NuGet packages and Windows service hosting in `ComputerDiagnostics.Worker/ComputerDiagnostics.Worker.csproj` and `Program.cs`
-- [ ] T002 Create the NUnit project `ComputerDiagnostics.Tests/` with Moq and FluentAssertions 7.x, and add it to `ComputerDiagnostics.sln`
+- [X] T001 Add the NuGet packages and Windows service hosting in `ComputerDiagnostics.Worker/ComputerDiagnostics.Worker.csproj` and `Program.cs`
+- [X] T002 Create the NUnit project `ComputerDiagnostics.Tests/` with Moq and FluentAssertions 7.x, and add it to `ComputerDiagnostics.sln`
 
 **Checkpoint 1**: The solution builds without warnings and `dotnet test` runs. Stop for review.
 

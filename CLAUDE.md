@@ -7,17 +7,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A headless Windows service (.NET 10 worker) that logs hardware readings every 15 seconds, to
 diagnose unpredictable BSODs on the owner's laptop.
 
-The code is still the unmodified worker template. What is to be built is defined in
-`specs/001-hardware-logging/`, which was still marked as a draft when this file was written.
+The worker still has only the template loop; progress is tracked in `tasks.md`. What is to be built is
+defined in `specs/001-hardware-logging/`.
 
 ## Commands
 
 ```powershell
 dotnet build ComputerDiagnostics.sln
 dotnet run --project ComputerDiagnostics.Worker    # runs as a console app until Ctrl+C
+dotnet test ComputerDiagnostics.sln
+dotnet test --filter "FullyQualifiedName~SomeTestName"    # a single test or fixture
 ```
 
-There is no test project and no linter configuration yet.
+There is no linter configuration.
 
 ## Spec-driven workflow
 

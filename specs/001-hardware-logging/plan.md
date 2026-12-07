@@ -9,7 +9,7 @@ through Serilog, forcing every line to the physical disk. No sensor driver is us
 
 ## Technical Context
 
-**Language/Version**: C#, .NET 10
+**Language/Version**: C#, .NET 10 (`net10.0-windows`)
 
 **Primary Dependencies**: `LibreHardwareMonitorLib` 0.9.6, `System.Diagnostics.PerformanceCounter`,
 `Serilog.Extensions.Hosting`, `Serilog.Sinks.File`, `Microsoft.Extensions.Hosting.WindowsServices`
