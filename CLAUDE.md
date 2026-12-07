@@ -14,7 +14,7 @@ defined in `specs/001-hardware-logging/`.
 
 ```powershell
 dotnet build ComputerDiagnostics.sln
-dotnet run --project ComputerDiagnostics.Worker    # runs as a console app until Ctrl+C
+dotnet run --project ComputerDiagnostics.Worker    # console app until Ctrl+C; logs to the file, not the console
 dotnet test ComputerDiagnostics.sln
 dotnet test --filter "FullyQualifiedName~SomeTestName"    # a single test or fixture
 ```

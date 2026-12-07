@@ -18,11 +18,11 @@ phase only after that.
 
 ## Phase 2: Foundational
 
-- [ ] T003 Add `SamplingOptions` and `DiagnosticsOptions` in `ComputerDiagnostics.Worker/Options/`, add the `Sampling` and `Diagnostics` sections to `appsettings.json`, remove the `Logging` sections, and bind and validate in `Program.cs` per the rules in `data-model.md` (`SamplingOptions.IntervalSeconds`, `DiagnosticsOptions.RetainedFileCount`, `DiagnosticsOptions.LogDirectory`, `DiagnosticsOptions.Indicators`)
-- [ ] T004 Test that `appsettings.json` and the class defaults match, and that each validation rule rejects bad values, in `ComputerDiagnostics.Tests/OptionsTests.cs`
-- [ ] T005 [P] Configure Serilog with hourly rolling, retention and the flush-to-disk hook in `ComputerDiagnostics.Worker/Logging/`
-- [ ] T006 On invalid settings, log the offending setting to the default log folder without deleting any file and exit with a non-zero code, in `ComputerDiagnostics.Worker/Program.cs` and `Logging/`, with tests in `ComputerDiagnostics.Tests/LoggingTests.cs` (depends on T003 and T005)
-- [ ] T007 Test rolling, retention and flushing in `ComputerDiagnostics.Tests/LoggingTests.cs`
+- [X] T003 Add `SamplingOptions` and `DiagnosticsOptions` in `ComputerDiagnostics.Worker/Options/`, add the `Sampling` and `Diagnostics` sections to `appsettings.json`, remove the `Logging` sections, and bind and validate in `Program.cs` per the rules in `data-model.md` (`SamplingOptions.IntervalSeconds`, `DiagnosticsOptions.RetainedFileCount`, `DiagnosticsOptions.LogDirectory`, `DiagnosticsOptions.Indicators`)
+- [X] T004 Test that `appsettings.json` and the class defaults match, and that each validation rule rejects bad values, in `ComputerDiagnostics.Tests/OptionsTests.cs`
+- [X] T005 [P] Configure Serilog with hourly rolling, retention and the flush-to-disk hook in `ComputerDiagnostics.Worker/Logging/`
+- [X] T006 On invalid settings, log the offending setting to the default log folder without deleting any file and exit with a non-zero code, in `ComputerDiagnostics.Worker/Program.cs` and `Logging/`, with tests in `ComputerDiagnostics.Tests/LoggingTests.cs` (depends on T003 and T005)
+- [X] T007 Test rolling, retention and flushing in `ComputerDiagnostics.Tests/LoggingTests.cs`
 
 **Checkpoint 2**: Tests pass. A console run writes to the log folder, and an invalid setting stops
 it with the reason logged. Stop for review.

@@ -125,7 +125,8 @@ deletion happen on the first write of a new hour.
 
 ### Configuration validation
 
-`Sampling` and `Diagnostics` are bound with `ErrorOnUnknownConfiguration`, so a misspelled key is
+Each settings file is first checked on its own: it must be valid JSON, with no unknown section or
+key and with values of the right JSON type. Then `Sampling` and `Diagnostics` are bound with `ErrorOnUnknownConfiguration`, so a misspelled key is
 an error, and checked against the rules in [data-model.md](data-model.md). This happens in
 `Program.cs` before the logger is configured and the host starts. On failure, the error is written
 to the default log folder by a logger that deletes no files, and the process exits with a non-zero

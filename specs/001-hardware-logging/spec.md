@@ -106,7 +106,8 @@ The owner switches individual indicators off in the settings file.
 - **FR-021**: Logs MUST be written to `%ProgramData%\ComputerDiagnostics\logs` by default.
 - **FR-022**: The system MUST work with memory integrity enabled.
 - **FR-023**: The system MUST NOT require a third-party kernel driver.
-- **FR-024**: Every configuration section MUST be validated at startup. An unknown key, a value of the
+- **FR-024**: Every configuration section MUST be validated at startup. A settings file that is not valid
+  JSON, an unknown section or key, a value of the
   wrong type or a value out of range MUST stop the service before it samples anything, with an error
   that names the setting. Rejecting settings MUST NOT delete any log file.
 

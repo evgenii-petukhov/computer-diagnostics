@@ -80,3 +80,5 @@ public sealed class CpuIndicators
 | `DiagnosticsOptions.Indicators` and all nested objects | not null |
 | Every indicator switch | `true` or `false` |
 | Any section | no unknown keys |
+| Section names | only `Sampling` and `Diagnostics` |
+| Settings files | valid JSON (comments and trailing commas allowed) |
