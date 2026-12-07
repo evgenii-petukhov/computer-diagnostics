@@ -56,8 +56,8 @@ line. Stop for review.
 
 **Independent Test**: Switch an indicator off, restart and inspect the log.
 
-- [ ] T017 [US3] Honour the switches in `ComputerDiagnostics.Worker/Collectors/` and the startup report
-- [ ] T018 [P] [US3] Test that switched-off indicators are neither queried nor returned, in `ComputerDiagnostics.Tests/CollectorTests.cs`
+- [X] T017 [US3] Honour the switches in `ComputerDiagnostics.Worker/Collectors/` and the startup report
+- [X] T018 [P] [US3] Test that switched-off indicators are neither queried nor returned, in `ComputerDiagnostics.Tests/SwitchTests.cs`
 
 **Checkpoint 5**: Tests pass. A switched-off indicator is absent from a console run. Stop for review.
 

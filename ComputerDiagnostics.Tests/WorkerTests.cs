@@ -44,6 +44,7 @@ namespace ComputerDiagnostics.Tests
         {
             var failing = new Mock<IDataCollector>();
             failing.SetupGet(collector => collector.Component).Returns("SSD");
+            failing.SetupGet(collector => collector.IsEnabled).Returns(true);
             failing.Setup(collector => collector.Collect()).Throws(new IOException("drive gone"));
 
             Sample(failing.Object, Collector("dGPU"));
@@ -60,6 +61,7 @@ namespace ComputerDiagnostics.Tests
         {
             var collector = new Mock<IDataCollector>();
             collector.SetupGet(mock => mock.Component).Returns(component);
+            collector.SetupGet(mock => mock.IsEnabled).Returns(true);
             collector.Setup(mock => mock.Collect())
                 .Callback(() => _events.Add($"read {component}"))
                 .Returns([new Reading("temp", null, "C")]);

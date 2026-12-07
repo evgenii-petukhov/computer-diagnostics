@@ -25,7 +25,7 @@ namespace ComputerDiagnostics.Worker
         /// </summary>
         public void Sample()
         {
-            foreach (var collector in collectors)
+            foreach (var collector in collectors.Where(collector => collector.IsEnabled))
             {
                 try
                 {

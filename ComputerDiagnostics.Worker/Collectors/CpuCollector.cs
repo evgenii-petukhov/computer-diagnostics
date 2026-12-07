@@ -1,4 +1,6 @@
 using ComputerDiagnostics.Worker.Hardware;
+using ComputerDiagnostics.Worker.Options;
+using Microsoft.Extensions.Options;
 
 namespace ComputerDiagnostics.Worker.Collectors
 {
@@ -10,23 +12,66 @@ namespace ComputerDiagnostics.Worker.Collectors
 
         private readonly IHardwareReader _hardware;
         private readonly ICounterReader _counters;
+        private readonly CpuIndicators _indicators;
 
-        public CpuCollector(IHardwareReader hardware, ICounterReader counters)
+        public CpuCollector(IHardwareReader hardware, ICounterReader counters, IOptions<DiagnosticsOptions> options)
         {
             _hardware = hardware;
             _counters = counters;
+            _indicators = options.Value.Indicators.Cpu;
 
             // Load and frequency are averages since the previous read: prime both so that the
             // first sample has real values.
-            Prime();
-            ReadPerformancePercent();
+            if (_indicators.Utilization)
+            {
+                PrimeLoad();
+            }
+
+            if (_indicators.Frequency)
+            {
+                ReadPerformancePercent();
+            }
         }
 
-        private void Prime()
+        public string Component => "CPU";
+
+        public bool IsEnabled =>
+            _indicators.Utilization || _indicators.Frequency || _indicators.Voltage || _indicators.Temperature;
+
+        public IReadOnlyList<Reading> Collect()
+        {
+            var readings = new List<Reading>();
+
+            if (_indicators.Utilization)
+            {
+                readings.Add(new("load", ReadLoad(), "%"));
+            }
+
+            if (_indicators.Frequency)
+            {
+                readings.Add(new("freqAvg", ReadFrequency(), "MHz"));
+            }
+
+            if (_indicators.Voltage)
+            {
+                // Needs a sensor driver, which is not used.
+                readings.Add(new("voltage", null, "V"));
+            }
+
+            if (_indicators.Temperature)
+            {
+                // The ACPI thermal zone, not a per-core temperature.
+                readings.Add(new("tempZone", ReadZoneTemperature(), "C"));
+            }
+
+            return readings;
+        }
+
+        private void PrimeLoad()
         {
             try
             {
-                _hardware.Read(HardwareKind.Cpu);
+                ReadLoad();
             }
             catch (Exception)
             {
@@ -34,17 +79,7 @@ namespace ComputerDiagnostics.Worker.Collectors
             }
         }
 
-        public string Component => "CPU";
-
-        public IReadOnlyList<Reading> Collect() =>
-        [
-            new("load", _hardware.Read(HardwareKind.Cpu).Max(SensorKind.Load, "CPU Total"), "%"),
-            new("freqAvg", ReadFrequency(), "MHz"),
-            // Needs a sensor driver, which is not used.
-            new("voltage", null, "V"),
-            // The ACPI thermal zone, not a per-core temperature.
-            new("tempZone", ReadZoneTemperature(), "C"),
-        ];
+        private float? ReadLoad() => _hardware.Read(HardwareKind.Cpu).Max(SensorKind.Load, "CPU Total");
 
         private float? ReadPerformancePercent() => _counters.Read(Processor, "% Processor Performance", "_Total");
 

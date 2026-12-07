@@ -1,19 +1,30 @@
 using ComputerDiagnostics.Worker.Hardware;
+using ComputerDiagnostics.Worker.Options;
+using Microsoft.Extensions.Options;
 
 namespace ComputerDiagnostics.Worker.Collectors
 {
     public sealed class StorageCollector : IDataCollector
     {
         private const string Disk = "PhysicalDisk";
+        private const string IdleTime = "% Idle Time";
+        private const string TransferTime = "Avg. Disk sec/Transfer";
 
         private readonly IHardwareReader _hardware;
         private readonly ICounterReader _counters;
+        private readonly SsdIndicators _indicators;
         private readonly string? _systemDisk;
 
-        public StorageCollector(IHardwareReader hardware, ICounterReader counters)
+        public StorageCollector(IHardwareReader hardware, ICounterReader counters, IOptions<DiagnosticsOptions> options)
         {
             _hardware = hardware;
             _counters = counters;
+            _indicators = options.Value.Indicators.Ssd;
+
+            if (!_indicators.Activity && !_indicators.ResponseTime)
+            {
+                return;
+            }
 
             // Instances are named like "0 C:". Using the system disk keeps other drives out.
             var systemDrive = Path.GetPathRoot(Environment.SystemDirectory)!.TrimEnd('\\');
@@ -21,24 +32,44 @@ namespace ComputerDiagnostics.Worker.Collectors
                 .FirstOrDefault(instance => instance.Split(' ').Contains(systemDrive, StringComparer.OrdinalIgnoreCase));
 
             // Prime the averaging counters so the first sample has values.
-            ReadDisk("% Idle Time");
-            ReadDisk("Avg. Disk sec/Transfer");
+            if (_indicators.Activity)
+            {
+                ReadDisk(IdleTime);
+            }
+
+            if (_indicators.ResponseTime)
+            {
+                ReadDisk(TransferTime);
+            }
         }
 
         public string Component => "SSD";
 
+        public bool IsEnabled => _indicators.Activity || _indicators.ResponseTime || _indicators.Temperature;
+
         public IReadOnlyList<Reading> Collect()
         {
-            var idle = ReadDisk("% Idle Time");
-            var secondsPerTransfer = ReadDisk("Avg. Disk sec/Transfer");
+            var readings = new List<Reading>();
 
-            return
-            [
+            if (_indicators.Activity)
+            {
+                var idle = ReadDisk(IdleTime);
+
                 // The idle counter can slightly exceed 100.
-                new("activity", idle is null ? null : Math.Clamp(100 - idle.Value, 0, 100), "%"),
-                new("responseTime", secondsPerTransfer * 1000, "ms"),
-                new("temp", ReadTemperature(), "C"),
-            ];
+                readings.Add(new("activity", idle is null ? null : Math.Clamp(100 - idle.Value, 0, 100), "%"));
+            }
+
+            if (_indicators.ResponseTime)
+            {
+                readings.Add(new("responseTime", ReadDisk(TransferTime) * 1000, "ms"));
+            }
+
+            if (_indicators.Temperature)
+            {
+                readings.Add(new("temp", ReadTemperature(), "C"));
+            }
+
+            return readings;
         }
 
         private float? ReadDisk(string counter) =>

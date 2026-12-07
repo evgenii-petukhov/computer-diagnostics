@@ -1,7 +1,9 @@
 using ComputerDiagnostics.Worker;
 using ComputerDiagnostics.Worker.Collectors;
 using ComputerDiagnostics.Worker.Hardware;
+using ComputerDiagnostics.Worker.Options;
 using FluentAssertions;
+using Microsoft.Extensions.Options;
 using Moq;
 
 namespace ComputerDiagnostics.Tests
@@ -10,10 +12,12 @@ namespace ComputerDiagnostics.Tests
     {
         private Mock<IHardwareReader> _hardware = null!;
         private Mock<ICounterReader> _counters = null!;
+        private IndicatorOptions _indicators = null!;
 
         [SetUp]
         public void SetUp()
         {
+            _indicators = new IndicatorOptions();
             _hardware = new Mock<IHardwareReader>();
             _hardware.Setup(reader => reader.Read(It.IsAny<HardwareKind>())).Returns([]);
             _counters = new Mock<ICounterReader>();
@@ -30,7 +34,7 @@ namespace ComputerDiagnostics.Tests
             Counter("Temperature", "TZ00", 310);
             Counter("Temperature", "TZ01", 320);
 
-            var line = Line(new CpuCollector(_hardware.Object, _counters.Object));
+            var line = Line(new CpuCollector(_hardware.Object, _counters.Object, Switches()));
 
             line.Should().Be("CPU  load=12.4% freqAvg=1728MHz voltage=n/a tempZone=47C");
         }
@@ -38,7 +42,7 @@ namespace ComputerDiagnostics.Tests
         [Test]
         public void Cpu_WithoutSources_ReportsNotAvailable()
         {
-            var line = Line(new CpuCollector(_hardware.Object, _counters.Object));
+            var line = Line(new CpuCollector(_hardware.Object, _counters.Object, Switches()));
 
             line.Should().Be("CPU  load=n/a freqAvg=n/a voltage=n/a tempZone=n/a");
         }
@@ -46,7 +50,7 @@ namespace ComputerDiagnostics.Tests
         [Test]
         public void Cpu_PrimesLoadAndFrequency()
         {
-            _ = new CpuCollector(_hardware.Object, _counters.Object);
+            _ = new CpuCollector(_hardware.Object, _counters.Object, Switches());
 
             _hardware.Verify(reader => reader.Read(HardwareKind.Cpu), Times.Once);
 
@@ -59,7 +63,7 @@ namespace ComputerDiagnostics.Tests
         {
             _hardware.Setup(reader => reader.Read(HardwareKind.Cpu)).Throws(new IOException());
 
-            var create = () => new CpuCollector(_hardware.Object, _counters.Object);
+            var create = () => new CpuCollector(_hardware.Object, _counters.Object, Switches());
 
             create.Should().NotThrow();
         }
@@ -76,7 +80,7 @@ namespace ComputerDiagnostics.Tests
                 new SensorValue("Warning Temperature", SensorKind.Temperature, 83),
                 new SensorValue("Temperature", SensorKind.Temperature, 38));
 
-            var line = Line(new StorageCollector(_hardware.Object, _counters.Object));
+            var line = Line(new StorageCollector(_hardware.Object, _counters.Object, Switches()));
 
             line.Should().Be("SSD  activity=0.8% responseTime=0.11ms temp=38C");
         }
@@ -84,7 +88,7 @@ namespace ComputerDiagnostics.Tests
         [Test]
         public void Storage_WithoutSources_ReportsNotAvailable()
         {
-            var line = Line(new StorageCollector(_hardware.Object, _counters.Object));
+            var line = Line(new StorageCollector(_hardware.Object, _counters.Object, Switches()));
 
             line.Should().Be("SSD  activity=n/a responseTime=n/a temp=n/a");
         }
@@ -98,7 +102,7 @@ namespace ComputerDiagnostics.Tests
                 new SensorValue("GPU Core", SensorKind.Temperature, 44),
                 new SensorValue("GPU Hot Spot", SensorKind.Temperature, 48.1f));
 
-            var line = Line(new DedicatedGpuCollector(_hardware.Object));
+            var line = Line(new DedicatedGpuCollector(_hardware.Object, Switches()));
 
             line.Should().Be("dGPU temp=44C hotSpot=48C");
         }
@@ -106,15 +110,18 @@ namespace ComputerDiagnostics.Tests
         [Test]
         public void DedicatedGpu_WithoutSensors_ReportsNotAvailable()
         {
-            Line(new DedicatedGpuCollector(_hardware.Object)).Should().Be("dGPU temp=n/a hotSpot=n/a");
+            Line(new DedicatedGpuCollector(_hardware.Object, Switches())).Should().Be("dGPU temp=n/a hotSpot=n/a");
         }
 
         [Test]
         public void MemoryAndIntegratedGpu_ReportNotAvailable()
         {
-            Line(new MemoryCollector()).Should().Be("MEM  temp=n/a");
-            Line(new IntegratedGpuCollector()).Should().Be("iGPU temp=n/a");
+            Line(new MemoryCollector(Switches())).Should().Be("MEM  temp=n/a");
+            Line(new IntegratedGpuCollector(Switches())).Should().Be("iGPU temp=n/a");
         }
+
+        private IOptions<DiagnosticsOptions> Switches() =>
+            Options.Create(new DiagnosticsOptions { Indicators = _indicators });
 
         private static string Line(IDataCollector collector) =>
             ReadingFormatter.Format(collector.Component, collector.Collect());

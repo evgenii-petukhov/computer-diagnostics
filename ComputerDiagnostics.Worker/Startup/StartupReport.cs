@@ -34,14 +34,18 @@ namespace ComputerDiagnostics.Worker.Startup
                 "{Line}",
                 $"Version {version}. Disabled indicators: {(disabled.Count == 0 ? "none" : string.Join(", ", disabled))}");
             logger.LogInformation("{Line}", $"Sensors found: {FindSensors()}");
-            WritePreviousBsod();
+
+            if (diagnostics.Value.Indicators.PreviousBsod)
+            {
+                WritePreviousBsod();
+            }
         }
 
         private string FindSensors()
         {
             var found = new List<string>();
 
-            foreach (var collector in collectors)
+            foreach (var collector in collectors.Where(collector => collector.IsEnabled))
             {
                 try
                 {

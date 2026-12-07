@@ -7,6 +7,10 @@ namespace ComputerDiagnostics.Worker.Collectors
     {
         string Component { get; }
 
+        /// <summary>False when all indicators of the component are switched off.</summary>
+        bool IsEnabled { get; }
+
+        /// <summary>Reads the switched-on indicators only.</summary>
         IReadOnlyList<Reading> Collect();
     }
 }
