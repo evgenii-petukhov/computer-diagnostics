@@ -1,4 +1,4 @@
-using ComputerDiagnostics;
+using ComputerDiagnostics.Worker;
 
 var builder = Host.CreateApplicationBuilder(args);
 builder.Services.AddHostedService<Worker>();

@@ -1,4 +1,4 @@
-namespace ComputerDiagnostics
+namespace ComputerDiagnostics.Worker
 {
     public class Worker(ILogger<Worker> logger) : BackgroundService
     {

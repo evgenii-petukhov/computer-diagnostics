@@ -1,9 +1,9 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.12.12412.261 stable
+VisualStudioVersion = 18.12.12412.261
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ComputerDiagnostics", "ComputerDiagnostics\ComputerDiagnostics.csproj", "{732F8673-108B-4366-81DD-BB5FE0EE0D1F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ComputerDiagnostics.Worker", "ComputerDiagnostics.Worker\ComputerDiagnostics.Worker.csproj", "{B7892D5E-C7F2-57C8-D917-0D27B29F550C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -11,10 +11,10 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{732F8673-108B-4366-81DD-BB5FE0EE0D1F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{732F8673-108B-4366-81DD-BB5FE0EE0D1F}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{732F8673-108B-4366-81DD-BB5FE0EE0D1F}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{732F8673-108B-4366-81DD-BB5FE0EE0D1F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B7892D5E-C7F2-57C8-D917-0D27B29F550C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B7892D5E-C7F2-57C8-D917-0D27B29F550C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B7892D5E-C7F2-57C8-D917-0D27B29F550C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B7892D5E-C7F2-57C8-D917-0D27B29F550C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
