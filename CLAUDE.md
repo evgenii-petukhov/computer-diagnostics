@@ -1,0 +1,54 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Purpose and current state
+
+A headless Windows service (.NET 10 worker) that logs hardware readings every 15 seconds, to
+diagnose unpredictable BSODs on the owner's laptop.
+
+The code is still the unmodified worker template. What is to be built is defined in
+`specs/001-hardware-logging/`, which was still marked as a draft when this file was written.
+
+## Commands
+
+```powershell
+dotnet build ComputerDiagnostics.sln
+dotnet run --project ComputerDiagnostics.Worker    # runs as a console app until Ctrl+C
+```
+
+There is no test project and no linter configuration yet.
+
+## Spec-driven workflow
+
+The project uses GitHub Spec Kit (`/speckit-*` skills). Principles are in
+`.specify/memory/constitution.md`.
+
+- Change the spec first, and get the owner's approval before implementing.
+- A scope change usually touches several files: `spec.md` (FR-nnn requirements), `plan.md`,
+  `data-model.md` (settings), `contracts/log-format.md` (sample lines) and `tasks.md`.
+
+## Planned architecture
+
+Details are in `plan.md`. The points that shape the code:
+
+- One `IDataCollector` per component (CPU, memory, SSD, integrated GPU, dedicated GPU), not per
+  metric. Collectors return readings; only `Worker` writes them.
+- Hardware access sits behind `IHardwareReader` (LibreHardwareMonitor) and
+  `ICounterReader` (performance counters), and event log access behind
+  `IEventLogReader`, so both can be tested with mocks (NUnit, Moq, FluentAssertions 7.x).
+- `Worker` writes one line per component and each line must be on the physical disk before the
+  next component is read. Serilog's default flush only reaches the Windows file cache, which a
+  BSOD loses, so a `FileLifecycleHooks` stream wrapper is needed. No async or buffered sinks.
+- Every indicator has an on/off switch under `Diagnostics:Indicators`. A disabled one is not
+  queried at all. Defaults are duplicated in `appsettings.json` and the options classes.
+- The interval is in the `Sampling` section. All sections are validated before the host starts, and
+  unknown keys are errors.
+- An enabled but unavailable reading is logged as `n/a`, never 0.
+
+## Hardware constraints
+
+- No kernel sensor driver (PawnIO is deferred by the owner's choice). CPU temperature is
+  therefore the ACPI thermal zone and must not be labelled as a per-core maximum.
+- The installed service runs as LocalSystem in session 0, so sensor behaviour seen in a
+  non-elevated console run can differ.

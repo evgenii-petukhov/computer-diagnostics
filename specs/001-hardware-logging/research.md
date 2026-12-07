@@ -1,0 +1,37 @@
+# Research: Hardware Logging
+
+## Sensor driver
+
+**Decision**: Start without one.
+
+**Rationale**: Owner's choice, to avoid adding kernel code to a machine that is crashing.
+
+**Alternatives**: PawnIO (deferred; would add CPU voltage, per-core temperature and frequency, and
+possibly memory temperature, none verified). WinRing0 (known vulnerability). Intel Power Gadget
+(discontinued).
+
+## Logging to disk
+
+**Decision**: Serilog file sink plus a flush-to-disk hook.
+
+**Rationale**: The sink's default flush only reaches the Windows file cache, which a BSOD loses.
+
+**Alternatives**: `flushToDiskInterval` (leaves a window between flushes).
+
+## Retention
+
+**Decision**: 2 hourly files. **Rationale**: Owner's choice.
+
+## Probe results (not elevated, no PawnIO)
+
+- LibreHardwareMonitor returns CPU load and NVIDIA temperatures, and lists no storage device.
+- The thermal zone, processor performance and disk counters return values.
+
+## Open risks
+
+| Risk | Note |
+|------|------|
+| Thermal zone may not follow CPU temperature | Compare with HWMonitor at idle and under load |
+| SSD temperature | Not visible without elevation; may end up `n/a` |
+| Session 0 | Check GPU readings from the installed service |
+| dGPU wake-up | Polling may keep the NVIDIA GPU awake; its switches avoid this |
