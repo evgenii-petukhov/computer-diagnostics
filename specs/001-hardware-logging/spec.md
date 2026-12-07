@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-07
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "A Windows service without UI that logs hardware readings every 15
 seconds to a file, to diagnose why my laptop shows a BSOD."

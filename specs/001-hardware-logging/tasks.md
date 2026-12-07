@@ -63,8 +63,8 @@ line. Stop for review.
 
 ## Phase 6: Polish
 
-- [ ] T019 Run [quickstart.md](quickstart.md) on the laptop and record the results in `research.md`
-- [ ] T020 [P] Update `CLAUDE.md` with the test commands and the built architecture
+- [X] T019 Run [quickstart.md](quickstart.md) on the laptop and record the results in `research.md`
+- [X] T020 [P] Update `CLAUDE.md` with the test commands and the built architecture
 
 **Checkpoint 6**: Quickstart results are recorded and `CLAUDE.md` is current. Stop for final review.
 
