@@ -25,6 +25,10 @@ The project uses GitHub Spec Kit (`/speckit-*` skills). Principles are in
 `.specify/memory/constitution.md`.
 
 - Change the spec first, and get the owner's approval before implementing.
+- Each spec gets its own branch, named like its folder under `specs/` (for example
+  `001-hardware-logging`). Create it before writing the spec, and never work on `master`.
+- Implement one phase of `tasks.md` at a time. Stop at its checkpoint for the owner's review, and
+  commit only after approval. This also applies when running `/speckit-implement`.
 - A scope change usually touches several files: `spec.md` (FR-nnn requirements), `plan.md`,
   `data-model.md` (settings), `contracts/log-format.md` (sample lines) and `tasks.md`.
 
