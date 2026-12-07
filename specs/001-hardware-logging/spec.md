@@ -77,7 +77,7 @@ The owner switches individual indicators off in the settings file.
   installed in a folder that only administrators can write to.
 - **FR-002**: The system MUST take a sample every 15 seconds by default; the interval MUST be configurable
   in its own `Sampling` section of `appsettings.json`.
-- **FR-003**: CPU: utilization, average frequency (approximate), core voltage, temperature. Without
+- **FR-003**: CPU: temperature, utilization, average frequency (approximate), core voltage. Without
   a sensor driver, voltage is `n/a` and the temperature is the ACPI thermal zone, labelled as such
   and not as a core maximum.
 - **FR-004**: Memory: module temperature (`n/a` without a sensor driver).

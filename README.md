@@ -8,7 +8,7 @@ before a crash survive it.
 
 | Line | Readings |
 |------|----------|
-| `CPU` | Utilization, average frequency (approximate), voltage, thermal zone temperature |
+| `CPU` | Thermal zone temperature, utilization, average frequency (approximate), voltage |
 | `MEM` | Temperature |
 | `SSD` | Activity, response time, temperature |
 | `iGPU` | Temperature |
@@ -18,7 +18,7 @@ Each start is marked with `=== SERVICE STARTED ===`, followed by the version, th
 the stop code of the previous BSOD.
 
 ```
-2026-12-07 14:03:15.120 +01:00 [INF] CPU  load=12.4% freqAvg=1720MHz voltage=n/a tempZone=47C
+2026-12-07 14:03:15.120 +01:00 [INF] CPU  tempZone=47C load=12.4% freqAvg=1720MHz voltage=n/a
 2026-12-07 14:03:15.138 +01:00 [INF] MEM  temp=n/a
 2026-12-07 14:03:15.161 +01:00 [INF] SSD  activity=0.8% responseTime=0.11ms temp=n/a
 2026-12-07 14:03:15.179 +01:00 [INF] iGPU temp=n/a
