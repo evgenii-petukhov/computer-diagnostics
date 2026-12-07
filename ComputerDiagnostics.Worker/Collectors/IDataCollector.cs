@@ -1,0 +1,16 @@
+namespace ComputerDiagnostics.Worker.Collectors
+{
+    /// <summary>A null value means the reading is not available.</summary>
+    public sealed record Reading(string Name, float? Value, string Unit);
+
+    public interface IDataCollector
+    {
+        string Component { get; }
+
+        /// <summary>False when all indicators of the component are switched off.</summary>
+        bool IsEnabled { get; }
+
+        /// <summary>Reads the switched-on indicators only.</summary>
+        IReadOnlyList<Reading> Collect();
+    }
+}
