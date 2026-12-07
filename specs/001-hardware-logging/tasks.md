@@ -31,12 +31,12 @@ it with the reason logged. Stop for review.
 
 **Independent Test**: Run the service, force a power-off and inspect the log.
 
-- [ ] T008 [US1] Add `IHardwareReader` and `ICounterReader` with implementations in `ComputerDiagnostics.Worker/Hardware/`
-- [ ] T009 [US1] Add `IDataCollector`, `Reading` and the five collectors in `ComputerDiagnostics.Worker/Collectors/`
-- [ ] T010 [P] [US1] Test the collectors with mocked readers, including missing values, in `ComputerDiagnostics.Tests/CollectorTests.cs`
-- [ ] T011 [US1] Implement the sampling loop in `ComputerDiagnostics.Worker/Worker.cs`
-- [ ] T012 [P] [US1] Test that a failing collector does not stop the others, in `ComputerDiagnostics.Tests/WorkerTests.cs`
-- [ ] T013 [US1] Add publish, install and uninstall scripts (publish a Release build, auto start, limited restarts on failure so that invalid settings do not loop) in `scripts/`
+- [X] T008 [US1] Add `IHardwareReader` and `ICounterReader` with implementations in `ComputerDiagnostics.Worker/Hardware/`
+- [X] T009 [US1] Add `IDataCollector`, `Reading` and the five collectors in `ComputerDiagnostics.Worker/Collectors/`
+- [X] T010 [P] [US1] Test the collectors with mocked readers, including missing values, in `ComputerDiagnostics.Tests/CollectorTests.cs`
+- [X] T011 [US1] Implement the sampling loop in `ComputerDiagnostics.Worker/Worker.cs`
+- [X] T012 [P] [US1] Test that a failing collector does not stop the others, in `ComputerDiagnostics.Tests/WorkerTests.cs`
+- [X] T013 [US1] Add publish, install and uninstall scripts (publish a Release build, install under `Program Files`, auto start, limited restarts on failure so that invalid settings do not loop) in `scripts/`
 
 **Checkpoint 3**: Tests pass. A console run logs a line per component every interval. The owner
 tries the publish and install scripts, which need admin rights. Stop for review.

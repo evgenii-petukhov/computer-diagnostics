@@ -1,6 +1,7 @@
 # Quickstart: validating Hardware Logging
 
-Prerequisite: the service is installed with the scripts in `scripts/`.
+Prerequisite: the service is installed. Run `scripts/publish.ps1`, then `scripts/install.ps1` in an
+administrator PowerShell. `scripts/uninstall.ps1` removes it and keeps the logs.
 
 1. Reboot without logging in for a minute, then check that new lines appear every 15 seconds.
 2. Search the log for `SERVICE STARTED` and check the previous BSOD line that follows.

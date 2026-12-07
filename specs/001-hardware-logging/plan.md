@@ -102,13 +102,13 @@ foreach enabled collector:
 | Indicator | Source |
 |-----------|--------|
 | CPU utilization | LHM `CPU Total` |
-| CPU frequency | Counter `Processor Information(_Total)\% Processor Performance` x base clock |
+| CPU frequency | Counters `Processor Information(_Total)`: `% Processor Performance` x `Processor Frequency` (base clock) |
 | CPU voltage | None: `n/a` |
 | CPU temperature | Counter `Thermal Zone Information\Temperature` (Kelvin) |
 | Memory temperature | None: `n/a` |
 | SSD activity | 100 - counter `PhysicalDisk\% Idle Time` |
 | SSD response time | Counter `PhysicalDisk\Avg. Disk sec/Transfer`, in ms |
-| SSD temperature | LHM storage; fallback Windows storage reliability counters |
+| SSD temperature | LHM storage; `n/a` if the drive is not visible |
 | iGPU temperature | None found: `n/a` |
 | dGPU temperature | LHM `GPU Core` |
 | dGPU hot spot temperature | LHM `GPU Hot Spot` |

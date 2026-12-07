@@ -1,4 +1,6 @@
 using ComputerDiagnostics.Worker;
+using ComputerDiagnostics.Worker.Collectors;
+using ComputerDiagnostics.Worker.Hardware;
 using ComputerDiagnostics.Worker.Logging;
 using ComputerDiagnostics.Worker.Options;
 using Serilog;
@@ -28,6 +30,14 @@ builder.Services.AddSerilog(
         settings.Diagnostics.LogDirectory ?? LogSetup.DefaultDirectory,
         settings.Diagnostics.RetainedFileCount),
     dispose: true);
+builder.Services.AddSingleton<IHardwareReader, LibreHardwareReader>();
+builder.Services.AddSingleton<ICounterReader, PerformanceCounterReader>();
+// The registration order is the order of the lines in each sample.
+builder.Services.AddSingleton<IDataCollector, CpuCollector>();
+builder.Services.AddSingleton<IDataCollector, MemoryCollector>();
+builder.Services.AddSingleton<IDataCollector, StorageCollector>();
+builder.Services.AddSingleton<IDataCollector, IntegratedGpuCollector>();
+builder.Services.AddSingleton<IDataCollector, DedicatedGpuCollector>();
 builder.Services.AddHostedService<Worker>();
 
 builder.Build().Run();

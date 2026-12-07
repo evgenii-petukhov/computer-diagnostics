@@ -73,7 +73,8 @@ The owner switches individual indicators off in the settings file.
 
 ### Functional Requirements
 
-- **FR-001**: The system MUST run as a Windows service that starts at boot without a logged-in user.
+- **FR-001**: The system MUST run as a Windows service that starts at boot without a logged-in user,
+  installed in a folder that only administrators can write to.
 - **FR-002**: The system MUST take a sample every 15 seconds by default; the interval MUST be configurable
   in its own `Sampling` section of `appsettings.json`.
 - **FR-003**: CPU: utilization, average frequency (approximate), core voltage, temperature. Without

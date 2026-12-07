@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A headless Windows service (.NET 10 worker) that logs hardware readings every 15 seconds, to
 diagnose unpredictable BSODs on the owner's laptop.
 
-The worker still has only the template loop; progress is tracked in `tasks.md`. What is to be built is
+Progress is tracked in `tasks.md`. What is to be built is
 defined in `specs/001-hardware-logging/`.
 
 ## Commands
@@ -17,6 +17,7 @@ dotnet build ComputerDiagnostics.sln
 dotnet run --project ComputerDiagnostics.Worker    # console app until Ctrl+C; logs to the file, not the console
 dotnet test ComputerDiagnostics.sln
 dotnet test --filter "FullyQualifiedName~SomeTestName"    # a single test or fixture
+.\scripts\publish.ps1    # then install.ps1 or uninstall.ps1 as administrator
 ```
 
 There is no linter configuration.
@@ -34,7 +35,7 @@ The project uses GitHub Spec Kit (`/speckit-*` skills). Principles are in
 - A scope change usually touches several files: `spec.md` (FR-nnn requirements), `plan.md`,
   `data-model.md` (settings), `contracts/log-format.md` (sample lines) and `tasks.md`.
 
-## Planned architecture
+## Architecture
 
 Details are in `plan.md`. The points that shape the code:
 
@@ -56,5 +57,6 @@ Details are in `plan.md`. The points that shape the code:
 
 - No kernel sensor driver (PawnIO is deferred by the owner's choice). CPU temperature is
   therefore the ACPI thermal zone and must not be labelled as a per-core maximum.
+  On this machine the zone barely moves under load, so it says little about CPU temperature.
 - The installed service runs as LocalSystem in session 0, so sensor behaviour seen in a
   non-elevated console run can differ.
