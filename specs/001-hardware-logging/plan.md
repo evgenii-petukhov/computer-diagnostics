@@ -136,8 +136,9 @@ The template `Logging` section is removed from both `appsettings` files: Serilog
 
 ### Previous BSOD
 
-Read the newest event 1001 from `Microsoft-Windows-WER-SystemErrorReporting` in the System log. If
-there is none, check Kernel-Power event 41 for a non-zero `BugcheckCode`.
+Read from the System log the newest event 1001 from `Microsoft-Windows-WER-SystemErrorReporting` and
+the newest Kernel-Power event 41 with a non-zero `BugcheckCode`, and report whichever is newer.
+Windows writes both after the reboot, so their time is logged as when the crash was recorded.
 
 The event log is reached only through an interface, so the lookup and fallback can be tested:
 

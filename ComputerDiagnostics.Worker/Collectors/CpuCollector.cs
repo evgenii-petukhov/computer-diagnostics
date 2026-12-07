@@ -18,8 +18,20 @@ namespace ComputerDiagnostics.Worker.Collectors
 
             // Load and frequency are averages since the previous read: prime both so that the
             // first sample has real values.
-            _hardware.Read(HardwareKind.Cpu);
+            Prime();
             ReadPerformancePercent();
+        }
+
+        private void Prime()
+        {
+            try
+            {
+                _hardware.Read(HardwareKind.Cpu);
+            }
+            catch (Exception)
+            {
+                // The same failure happens again in Collect, where it is logged.
+            }
         }
 
         public string Component => "CPU";

@@ -55,6 +55,16 @@ namespace ComputerDiagnostics.Tests
         }
 
         [Test]
+        public void Cpu_WhenPrimingFails_StillStarts()
+        {
+            _hardware.Setup(reader => reader.Read(HardwareKind.Cpu)).Throws(new IOException());
+
+            var create = () => new CpuCollector(_hardware.Object, _counters.Object);
+
+            create.Should().NotThrow();
+        }
+
+        [Test]
         public void Storage_ReadsTheSystemDisk()
         {
             var drive = Path.GetPathRoot(Environment.SystemDirectory)!.TrimEnd('\\');

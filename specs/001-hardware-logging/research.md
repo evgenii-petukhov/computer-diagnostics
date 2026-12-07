@@ -32,6 +32,6 @@ possibly memory temperature, none verified). WinRing0 (known vulnerability). Int
 | Risk | Note |
 |------|------|
 | **Confirmed:** thermal zone does not follow CPU temperature | 47 C at idle and through 20 s at 100% load, 48 C at the end. Without a sensor driver there is no usable CPU temperature |
-| SSD temperature | Not visible without elevation; `n/a` if the service cannot read it either. No fallback |
-| Session 0 | Check GPU readings from the installed service |
+| **Confirmed:** SSD temperature unavailable | The installed service (LocalSystem) logs `n/a` too |
+| Session 0: resolved | NVIDIA temperatures are read by the installed service |
 | dGPU wake-up | Polling may keep the NVIDIA GPU awake; its switches avoid this |

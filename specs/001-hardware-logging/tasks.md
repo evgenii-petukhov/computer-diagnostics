@@ -45,9 +45,9 @@ tries the publish and install scripts, which need admin rights. Stop for review.
 
 **Independent Test**: Restart the service and search the log.
 
-- [ ] T014 [US2] Write the start entry and startup report in `ComputerDiagnostics.Worker/Startup/`
-- [ ] T015 [US2] Add `IEventLogReader` with its implementation and read the previous BSOD stop code through it, in `ComputerDiagnostics.Worker/Startup/`
-- [ ] T016 [P] [US2] Test the startup output and BSOD lookup with a mocked `IEventLogReader`, including the fallback and an unreadable event log, in `ComputerDiagnostics.Tests/StartupTests.cs`
+- [X] T014 [US2] Write the start entry and startup report in `ComputerDiagnostics.Worker/Startup/`
+- [X] T015 [US2] Add `IEventLogReader` with its implementation and read the previous BSOD stop code through it, in `ComputerDiagnostics.Worker/Startup/`
+- [X] T016 [P] [US2] Test the startup output and BSOD lookup with a mocked `IEventLogReader`, including the fallback and an unreadable event log, in `ComputerDiagnostics.Tests/StartupTests.cs`
 
 **Checkpoint 4**: Tests pass. A console run logs the start entry, startup report and previous BSOD
 line. Stop for review.
