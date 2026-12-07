@@ -36,7 +36,7 @@ namespace ComputerDiagnostics.Tests
 
             var line = Line(new CpuCollector(_hardware.Object, _counters.Object, Switches()));
 
-            line.Should().Be("CPU  load=12.4% freqAvg=1728MHz voltage=n/a tempZone=47C");
+            line.Should().Be("CPU  tempZone=47C load=12.4% freqAvg=1728MHz voltage=n/a");
         }
 
         [Test]
@@ -44,7 +44,7 @@ namespace ComputerDiagnostics.Tests
         {
             var line = Line(new CpuCollector(_hardware.Object, _counters.Object, Switches()));
 
-            line.Should().Be("CPU  load=n/a freqAvg=n/a voltage=n/a tempZone=n/a");
+            line.Should().Be("CPU  tempZone=n/a load=n/a freqAvg=n/a voltage=n/a");
         }
 
         [Test]

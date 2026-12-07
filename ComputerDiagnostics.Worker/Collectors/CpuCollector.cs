@@ -42,6 +42,12 @@ namespace ComputerDiagnostics.Worker.Collectors
         {
             var readings = new List<Reading>();
 
+            if (_indicators.Temperature)
+            {
+                // The ACPI thermal zone, not a per-core temperature.
+                readings.Add(new("tempZone", ReadZoneTemperature(), "C"));
+            }
+
             if (_indicators.Utilization)
             {
                 readings.Add(new("load", ReadLoad(), "%"));
@@ -56,12 +62,6 @@ namespace ComputerDiagnostics.Worker.Collectors
             {
                 // Needs a sensor driver, which is not used.
                 readings.Add(new("voltage", null, "V"));
-            }
-
-            if (_indicators.Temperature)
-            {
-                // The ACPI thermal zone, not a per-core temperature.
-                readings.Add(new("tempZone", ReadZoneTemperature(), "C"));
             }
 
             return readings;
