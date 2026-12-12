@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-12
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "fix the maxFreq=0MHz reading [...] we can use fallback", with the line
 `CPU  maxTemp=n/a maxVoltage=n/a maxFreq=0MHz maxLoad=44.7%`, seen in a virtual machine with PawnIO
