@@ -7,9 +7,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A headless Windows service (.NET 10 worker) that logs hardware readings, the running processes and
 Docker containers every 15 seconds, to diagnose unpredictable BSODs on the owner's laptop.
 
-Six features are implemented under `specs/`: `001-hardware-logging/`, `002-pawnio-sensors/`,
-`003-merge-log-lines/`, `004-process-list/`, `005-docker-containers/` and `006-bsod-log/`. A later one
-overrides an earlier one where they differ. The lines are `CPU`, `MEM`, `SSD`, `dGPU` (003), `PROC`
+Seven features are implemented under `specs/`: `001-hardware-logging/`, `002-pawnio-sensors/`,
+`003-merge-log-lines/`, `004-process-list/`, `005-docker-containers/`, `006-bsod-log/` and
+`007-cpu-fallback/`. A later one overrides an earlier one where they differ. The lines are `CPU`, `MEM`, `SSD`, `dGPU` (003), `PROC`
 (004) and `DOCK` (005). The permanent `bsod.log` (006) holds the last of them before each BSOD.
 
 ## Commands
@@ -50,7 +50,6 @@ services in order: `StartupReport`, `BsodRecorder` and `Worker`. The points that
 - `CrashFinder` assigns crash events to Windows sessions (one crash per boot), and `BsodLog` skips a
   boot it already holds. `BsodRecorder` runs at start and five minutes later, and replaces `bsod.log`
   atomically.
-
 - One `IDataCollector` per log line, not per metric. Collectors return readings; only `Worker`
   writes them. The registration order in `Program.cs` is the order of the lines.
 - Hardware access sits behind `IHardwareReader` (LibreHardwareMonitor: processor and dedicated GPU),
@@ -59,7 +58,8 @@ services in order: `StartupReport`, `BsodRecorder` and `Worker`. The points that
   `IContainerReader` (Docker engine pipe),
   `IDriverStatus` (PawnIO) and `IEventLogReader`, so it can
   be replaced by mocks (NUnit, Moq, FluentAssertions 7.x).
-- `CpuCollector` chooses its fields once, at startup, by whether PawnIO is installed.
+- `CpuCollector` chooses its fields once, at startup: the core fields only if PawnIO is installed and
+  gives a core temperature, voltage or frequency above 0 (007), otherwise the fallback fields.
 - LibreHardwareMonitor measures load since the previous refresh, so only one collector may read each
   kind of hardware.
 - `Worker` writes one line per component and each line must be on the physical disk before the

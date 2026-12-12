@@ -54,11 +54,42 @@ namespace ComputerDiagnostics.Tests
         }
 
         [Test]
-        public void Cpu_WithTheDriverButNoSensors_ReportsNotAvailableWithoutFallingBack()
+        public void Cpu_WithTheDriverButNoCoreReading_FallsBack()
         {
             InstallDriver();
+            Sensors(
+                HardwareKind.Cpu,
+                new SensorValue("CPU Core #1", SensorKind.Clock, 0),
+                new SensorValue("CPU Total", SensorKind.Load, 44.7f),
+                new SensorValue("CPU Core Max", SensorKind.Load, 60));
 
-            Line(Cpu()).Should().Be("CPU  maxTemp=n/a maxVoltage=n/a maxFreq=n/a maxLoad=n/a");
+            Line(Cpu()).Should().Be("CPU  tempZone=n/a load=44.7% freqAvg=n/a voltage=n/a");
+        }
+
+        [TestCase("Core Max", SensorKind.Temperature)]
+        [TestCase("CPU Core", SensorKind.Voltage)]
+        [TestCase("CPU Core #1", SensorKind.Clock)]
+        public void Cpu_WithTheDriverAndOneCoreReading_KeepsTheCoreLayout(string name, SensorKind kind)
+        {
+            InstallDriver();
+            Sensors(HardwareKind.Cpu, new SensorValue(name, kind, 1));
+
+            Line(Cpu()).Should().StartWith("CPU  maxTemp=");
+        }
+
+        [Test]
+        public void Cpu_WhenCoreReadingsStopLater_KeepsTheLayoutAndReportsNotAvailable()
+        {
+            InstallDriver();
+            Sensors(HardwareKind.Cpu, new SensorValue("Core Max", SensorKind.Temperature, 71));
+            var cpu = Cpu();
+            Sensors(
+                HardwareKind.Cpu,
+                new SensorValue("Core Max", SensorKind.Temperature, 0),
+                new SensorValue("CPU Core", SensorKind.Voltage, 0),
+                new SensorValue("CPU Core #1", SensorKind.Clock, 0));
+
+            Line(cpu).Should().Be("CPU  maxTemp=n/a maxVoltage=n/a maxFreq=n/a maxLoad=n/a");
         }
 
         [Test]
@@ -89,14 +120,27 @@ namespace ComputerDiagnostics.Tests
         }
 
         [Test]
-        public void Cpu_WithTheDriver_PrimesTheLoadOnly()
+        public void Cpu_WithAWorkingDriver_PrimesTheLoadOnly()
+        {
+            InstallDriver();
+            Sensors(HardwareKind.Cpu, new SensorValue("Core Max", SensorKind.Temperature, 40));
+
+            _ = Cpu();
+
+            _hardware.Verify(reader => reader.Read(HardwareKind.Cpu), Times.Once);
+            _counters.Invocations.Should().BeEmpty();
+        }
+
+        [Test]
+        public void Cpu_WithASilentDriver_PrimesLoadAndFrequency()
         {
             InstallDriver();
 
             _ = Cpu();
 
             _hardware.Verify(reader => reader.Read(HardwareKind.Cpu), Times.Once);
-            _counters.Invocations.Should().BeEmpty();
+            _counters.Verify(
+                reader => reader.Read("Processor Information", "% Processor Performance", "_Total"), Times.Once);
         }
 
         [Test]

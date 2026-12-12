@@ -73,7 +73,7 @@ namespace ComputerDiagnostics.Tests
                 new ContainerCollector(Mock.Of<IContainerReader>(reader => reader.ReadRunning() == null), options));
 
             _events.Should().Equal(
-                "Information: CPU  maxTemp=n/a maxVoltage=n/a maxFreq=n/a maxLoad=n/a",
+                "Information: CPU  tempZone=n/a load=n/a freqAvg=n/a voltage=n/a",
                 "Information: MEM  load=n/a",
                 "Information: SSD  temp=n/a activity=n/a responseTime=n/a",
                 "Information: dGPU temp=n/a hotSpot=n/a",
