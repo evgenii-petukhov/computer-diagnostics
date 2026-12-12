@@ -47,8 +47,8 @@ FluentAssertions 7. No new packages.
 
 ## Risks
 
-- No crash is on record on this machine, so the two crash events are only tested with fakes. A forced
-  crash (quickstart check 3) is the only full proof.
+- No crash is on record on this machine, so the tests use fake events. A forced crash (quickstart
+  check 3) is the only full proof; it passed in a VM, see [research.md](research.md).
 - `bsod.log` grows with each crash and is never trimmed; at under 20 KB per crash this is accepted.
 
 See [research.md](research.md), [data-model.md](data-model.md),

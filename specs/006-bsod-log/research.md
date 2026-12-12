@@ -44,3 +44,14 @@ Remembering "already handled" in a separate state file was rejected: it can disa
 - A sample is about 2 KB.
 - An event older than the oldest event 12 still in the log cannot be assigned to a session and is
   ignored.
+
+## Verified with a forced crash (2026-12-12)
+
+In a Hyper-V VM with the service installed, `notmyfaultc64.exe crash 1`:
+
+- Event 12 and `Kernel-Power` 41 with the stop code were recorded as described above, 41 one second
+  after the boot time.
+- Event 1001 was recorded 9 seconds after the boot time, about when the service started, so it can
+  be late for the first check.
+- `bsod.log` got one entry, `0x000000D1`, with 48 lines ending 10 seconds before the restart, and no
+  line of the new session. Restarting the service did not change it.

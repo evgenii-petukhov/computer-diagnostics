@@ -20,8 +20,8 @@ verified. Commit only after the owner approves.
 
 ## Phase 2: Documents and installed service
 
-- [ ] T006 Update `README.md` and `CLAUDE.md`
-- [ ] T007 The owner updates the installed service and runs quickstart check 2, and check 3 if wanted
+- [X] T006 Update `README.md` and `CLAUDE.md`
+- [X] T007 The owner updates the installed service and runs quickstart check 2, and check 3 if wanted
 
 **Checkpoint 2**: The installed service runs without errors. Stop for final review.
 
