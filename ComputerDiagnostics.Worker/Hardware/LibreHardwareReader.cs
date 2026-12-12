@@ -40,8 +40,6 @@ namespace ComputerDiagnostics.Worker.Hardware
             var computer = new Computer
             {
                 IsCpuEnabled = kind == HardwareKind.Cpu,
-                IsMemoryEnabled = kind == HardwareKind.Memory,
-                IsStorageEnabled = kind == HardwareKind.Storage,
                 IsGpuEnabled = kind == HardwareKind.DedicatedGpu,
             };
             computer.Open();
@@ -53,10 +51,6 @@ namespace ComputerDiagnostics.Worker.Hardware
         private static bool Matches(IHardware hardware, HardwareKind kind) => kind switch
         {
             HardwareKind.Cpu => hardware.HardwareType == HardwareType.Cpu,
-            // Virtual memory reports the committed figure under the same sensor names.
-            HardwareKind.Memory => hardware.HardwareType == HardwareType.Memory
-                && hardware.Identifier.ToString() != "/vram",
-            HardwareKind.Storage => hardware.HardwareType == HardwareType.Storage,
             HardwareKind.DedicatedGpu => hardware.HardwareType is HardwareType.GpuNvidia or HardwareType.GpuAmd,
             _ => false,
         };

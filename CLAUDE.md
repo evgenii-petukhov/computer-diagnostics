@@ -7,9 +7,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A headless Windows service (.NET 10 worker) that logs hardware readings every 15 seconds, to
 diagnose unpredictable BSODs on the owner's laptop.
 
-Two features are implemented: `specs/001-hardware-logging/` and `specs/002-pawnio-sensors/`, which
-adds the `CPU+`, `MEM+` and `SSD+` lines and overrides 001 where they differ. The owner plans to
-decide in a later feature which of the old and new readings stay.
+Three features are implemented under `specs/`: `001-hardware-logging/`, `002-pawnio-sensors/` and
+`003-merge-log-lines/`. A later one overrides an earlier one where they differ; 003 defines the
+current lines (`CPU`, `MEM`, `SSD`, `dGPU`).
 
 ## Commands
 
@@ -46,18 +46,20 @@ that shape the code:
 
 - One `IDataCollector` per log line, not per metric. Collectors return readings; only `Worker`
   writes them. The registration order in `Program.cs` is the order of the lines.
-- Hardware access sits behind `IHardwareReader` (LibreHardwareMonitor), `ICounterReader`
-  (performance counters), `IDriveTemperatureReader` (Windows drive query), `IDriverStatus` (PawnIO)
-  and `IEventLogReader`, so it can be replaced by mocks (NUnit, Moq, FluentAssertions 7.x).
-- `PerSampleHardwareReader` refreshes each kind of hardware once per sample, because the library
-  measures load since the previous refresh. `Worker` marks each sample through `ISampleBoundary`.
+- Hardware access sits behind `IHardwareReader` (LibreHardwareMonitor: processor and dedicated GPU),
+  `ICounterReader` (performance counters), `IDriveTemperatureReader` (Windows drive query),
+  `IMemoryReader` (Windows memory status), `IDriverStatus` (PawnIO) and `IEventLogReader`, so it can
+  be replaced by mocks (NUnit, Moq, FluentAssertions 7.x).
+- `CpuCollector` chooses its fields once, at startup, by whether PawnIO is installed.
+- LibreHardwareMonitor measures load since the previous refresh, so only one collector may read each
+  kind of hardware.
 - `Worker` writes one line per component and each line must be on the physical disk before the
   next component is read. Serilog's default flush only reaches the Windows file cache, which a
   BSOD loses, so a `FileLifecycleHooks` stream wrapper is needed. No async or buffered sinks.
-- There is one on/off switch per quantity under `Diagnostics:Indicators`, covering the old and the
-  new field. A disabled one is not queried at all. Defaults are duplicated in `appsettings.json` and the options classes.
-  Each collector checks its own switches, including before priming counters in its constructor. A
-  test keeps the two sets of defaults identical.
+- There is one on/off switch per quantity under `Diagnostics:Indicators`, covering both CPU layouts.
+  A disabled one is not queried at all. Defaults are duplicated in `appsettings.json` and the options
+  classes. Each collector checks its own switches, including before priming counters in its
+  constructor. A test keeps the two sets of defaults identical.
 - The interval is in the `Sampling` section. All sections are validated before the host starts, and
   unknown keys are errors.
 - An enabled but unavailable reading is logged as `n/a`, never 0.
@@ -69,11 +71,12 @@ that shape the code:
 ## Hardware constraints
 
 - PawnIO is optional and installed by the owner, never by the service or its scripts. Without it
-  the service must still start and log everything else.
-- `CPU tempZone` is the ACPI thermal zone and must not be labelled as a per-core maximum. On this
-  machine it barely moves under load; `CPU+ maxTemp`, which needs PawnIO, does.
+  the service must still start, and the `CPU` line falls back to `tempZone`, `load`, `freqAvg` and
+  `voltage`.
+- `tempZone` is the ACPI thermal zone and must not be labelled as a per-core maximum. On this
+  machine it barely moves under load; `maxTemp`, which needs PawnIO, does.
 - The installed service runs as LocalSystem in session 0, so sensor behaviour seen in a
   non-elevated console run can differ.
-- LibreHardwareMonitor does not see the system drive; `SSD+` reads its temperature from Windows.
-- No memory module temperature is available, also with PawnIO. With the driver installed, the
-  library probes the modules whenever it reads memory.
+- LibreHardwareMonitor does not see the system drive; its temperature comes from Windows.
+- Do not enable LibreHardwareMonitor memory: with PawnIO it probes the memory modules, which report
+  no temperature on this machine. Memory usage comes from Windows.

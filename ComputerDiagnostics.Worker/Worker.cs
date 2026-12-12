@@ -8,7 +8,6 @@ namespace ComputerDiagnostics.Worker
     public class Worker(
         IEnumerable<IDataCollector> collectors,
         IOptions<SamplingOptions> sampling,
-        ISampleBoundary boundary,
         ILogger<Worker> logger) : BackgroundService
     {
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -27,8 +26,6 @@ namespace ComputerDiagnostics.Worker
         /// </summary>
         public void Sample()
         {
-            boundary.BeginSample();
-
             foreach (var collector in collectors.Where(collector => collector.IsEnabled))
             {
                 try

@@ -16,6 +16,8 @@ namespace ComputerDiagnostics.Tests
         private Mock<ICounterReader> _counters = null!;
         private IndicatorOptions _indicators = null!;
         private Mock<IDriveTemperatureReader> _drives = null!;
+        private Mock<IDriverStatus> _driver = null!;
+        private Mock<IMemoryReader> _memory = null!;
 
         [SetUp]
         public void SetUp()
@@ -26,6 +28,8 @@ namespace ComputerDiagnostics.Tests
             _counters.Setup(reader => reader.GetInstances(It.IsAny<string>())).Returns([]);
             _indicators = new IndicatorOptions();
             _drives = new Mock<IDriveTemperatureReader>();
+            _driver = new Mock<IDriverStatus>();
+            _memory = new Mock<IMemoryReader>();
         }
 
         [Test]
@@ -40,13 +44,15 @@ namespace ComputerDiagnostics.Tests
             _hardware.Invocations.Should().BeEmpty();
             _counters.Invocations.Should().BeEmpty();
             _drives.Invocations.Should().BeEmpty();
+            _driver.Invocations.Should().BeEmpty();
+            _memory.Invocations.Should().BeEmpty();
         }
 
         [TestCase("load")]
         [TestCase("freqAvg")]
         [TestCase("voltage")]
         [TestCase("tempZone")]
-        public void Cpu_LeavesOutOnlyTheSwitchedOffIndicator(string name)
+        public void Cpu_WithoutTheDriver_LeavesOutOnlyTheSwitchedOffIndicator(string name)
         {
             _indicators.Cpu.Utilization = name != "load";
             _indicators.Cpu.Frequency = name != "freqAvg";
@@ -58,8 +64,25 @@ namespace ComputerDiagnostics.Tests
             names.Should().HaveCount(3).And.NotContain(name);
         }
 
+        [TestCase("maxTemp")]
+        [TestCase("maxVoltage")]
+        [TestCase("maxFreq")]
+        [TestCase("maxLoad")]
+        public void Cpu_WithTheDriver_LeavesOutOnlyTheSwitchedOffIndicator(string name)
+        {
+            _driver.SetupGet(driver => driver.InstalledVersion).Returns(new Version(2, 2, 0));
+            _indicators.Cpu.Temperature = name != "maxTemp";
+            _indicators.Cpu.Voltage = name != "maxVoltage";
+            _indicators.Cpu.Frequency = name != "maxFreq";
+            _indicators.Cpu.Utilization = name != "maxLoad";
+
+            var names = Cpu().Collect().Select(reading => reading.Name);
+
+            names.Should().HaveCount(3).And.NotContain(name);
+        }
+
         [Test]
-        public void Cpu_WithoutUtilization_DoesNotAccessTheProcessorSensors()
+        public void Cpu_WithoutTheDriverAndUtilization_DoesNotAccessTheProcessorSensors()
         {
             _indicators.Cpu.Utilization = false;
 
@@ -80,7 +103,7 @@ namespace ComputerDiagnostics.Tests
         }
 
         [Test]
-        public void Storage_WithTemperatureOnly_ReadsNoCounters()
+        public void Storage_WithTemperatureOnly_ReadsNoCounterValues()
         {
             _indicators.Ssd.Activity = false;
             _indicators.Ssd.ResponseTime = false;
@@ -88,7 +111,8 @@ namespace ComputerDiagnostics.Tests
             var readings = Storage().Collect();
 
             readings.Should().ContainSingle().Which.Name.Should().Be("temp");
-            _counters.Invocations.Should().BeEmpty();
+            _counters.Verify(
+                reader => reader.Read(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never);
         }
 
         [Test]
@@ -99,7 +123,7 @@ namespace ComputerDiagnostics.Tests
             var readings = Storage().Collect();
 
             readings.Select(reading => reading.Name).Should().Equal("activity", "responseTime");
-            _hardware.Invocations.Should().BeEmpty();
+            _drives.Invocations.Should().BeEmpty();
         }
 
         [Test]
@@ -112,41 +136,13 @@ namespace ComputerDiagnostics.Tests
             readings.Should().ContainSingle().Which.Name.Should().Be("hotSpot");
         }
 
-        [TestCase("maxTemp")]
-        [TestCase("maxVoltage")]
-        [TestCase("maxFreq")]
-        [TestCase("maxLoad")]
-        public void CpuCores_LeavesOutOnlyTheSwitchedOffIndicator(string name)
-        {
-            _indicators.Cpu.Temperature = name != "maxTemp";
-            _indicators.Cpu.Voltage = name != "maxVoltage";
-            _indicators.Cpu.Frequency = name != "maxFreq";
-            _indicators.Cpu.Utilization = name != "maxLoad";
-
-            var names = new CpuCoreCollector(_hardware.Object, Switches()).Collect().Select(reading => reading.Name);
-
-            names.Should().HaveCount(3).And.NotContain(name);
-        }
-
-        [TestCase(false, true, "temp")]
-        [TestCase(true, false, "load")]
-        public void MemoryUsage_LeavesOutTheSwitchedOffIndicator(bool load, bool temperature, string remaining)
-        {
-            _indicators.Memory.Utilization = load;
-            _indicators.Memory.Temperature = temperature;
-
-            var readings = new MemoryUsageCollector(_hardware.Object, Switches()).Collect();
-
-            readings.Should().ContainSingle().Which.Name.Should().Be(remaining);
-        }
-
         [Test]
         public void Worker_SkipsDisabledComponents()
         {
             var disabled = new Mock<IDataCollector>();
             var options = Options.Create(new SamplingOptions());
 
-            new WorkerService([disabled.Object], options, Mock.Of<ISampleBoundary>(), Mock.Of<ILogger<WorkerService>>())
+            new WorkerService([disabled.Object], options, Mock.Of<ILogger<WorkerService>>())
                 .Sample();
 
             disabled.Verify(collector => collector.Collect(), Times.Never);
@@ -170,7 +166,7 @@ namespace ComputerDiagnostics.Tests
         private void SwitchEverythingOff() => _indicators = new IndicatorOptions
         {
             Cpu = new() { Utilization = false, Frequency = false, Voltage = false, Temperature = false },
-            Memory = new() { Temperature = false, Utilization = false },
+            Memory = new() { Utilization = false },
             Ssd = new() { Activity = false, ResponseTime = false, Temperature = false },
             DedicatedGpu = new() { Temperature = false, HotSpotTemperature = false },
             PreviousBsod = false,
@@ -179,19 +175,16 @@ namespace ComputerDiagnostics.Tests
         private IOptions<DiagnosticsOptions> Switches() =>
             Options.Create(new DiagnosticsOptions { Indicators = _indicators });
 
-        private CpuCollector Cpu() => new(_hardware.Object, _counters.Object, Switches());
+        private CpuCollector Cpu() => new(_hardware.Object, _counters.Object, _driver.Object, Switches());
 
-        private StorageCollector Storage() => new(_hardware.Object, _counters.Object, Switches());
+        private StorageCollector Storage() => new(_drives.Object, _counters.Object, Switches());
 
         private IDataCollector[] Collectors() =>
         [
             Cpu(),
-            new MemoryCollector(Switches()),
+            new MemoryCollector(_memory.Object, Switches()),
             Storage(),
             new DedicatedGpuCollector(_hardware.Object, Switches()),
-            new CpuCoreCollector(_hardware.Object, Switches()),
-            new MemoryUsageCollector(_hardware.Object, Switches()),
-            new DriveTemperatureCollector(_drives.Object, _counters.Object, Switches()),
         ];
     }
 }
