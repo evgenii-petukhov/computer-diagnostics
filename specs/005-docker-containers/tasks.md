@@ -19,8 +19,8 @@ verified. Commit only after the owner approves.
 
 ## Phase 2: Documents and installed service
 
-- [ ] T005 Update `README.md`, with the analysis commands, and `CLAUDE.md`
-- [ ] T006 The owner updates the installed service and runs quickstart check 4
+- [X] T005 Update `README.md`, with the analysis commands, and `CLAUDE.md`
+- [X] T006 The owner updates the installed service and runs quickstart check 4
 
 **Checkpoint 2**: The installed log has the `DOCK` line. Stop for final review.
 

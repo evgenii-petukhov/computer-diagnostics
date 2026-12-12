@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-12
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "In addition to the information which is already logged, I want to log all
 running Docker containers and Linux instances (in WSL). The format should be easy to analize after
