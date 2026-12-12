@@ -33,6 +33,8 @@ namespace ComputerDiagnostics.Tests
             settings.Sampling.IntervalSeconds.Should().Be(15);
             settings.Diagnostics.RetainedFileCount.Should().Be(2);
             settings.Diagnostics.Indicators.Cpu.Voltage.Should().BeTrue();
+            settings.Diagnostics.BsodLog.Enabled.Should().BeTrue();
+            settings.Diagnostics.BsodLog.Minutes.Should().Be(2);
         }
 
         [Test]
@@ -62,6 +64,9 @@ namespace ComputerDiagnostics.Tests
         [TestCase("""{ "Diagnostics": { "RetainedFileCount": 169 } }""", "Diagnostics:RetainedFileCount")]
         [TestCase("""{ "Diagnostics": { "LogDirectory": "logs" } }""", "Diagnostics:LogDirectory")]
         [TestCase("""{ "Diagnostics": { "LogDirectory": "" } }""", "Diagnostics:LogDirectory")]
+        [TestCase("""{ "Diagnostics": { "BsodLog": null } }""", "Diagnostics:BsodLog")]
+        [TestCase("""{ "Diagnostics": { "BsodLog": { "Minutes": 0 } } }""", "Diagnostics:BsodLog:Minutes")]
+        [TestCase("""{ "Diagnostics": { "BsodLog": { "Minutes": 61 } } }""", "Diagnostics:BsodLog:Minutes")]
         [TestCase("""{ "Diagnostics": { "Indicators": null } }""", "Diagnostics:Indicators")]
         [TestCase("""{ "Diagnostics": { "Indicators": { "Cpu": null } } }""", "Diagnostics:Indicators:Cpu")]
         [TestCase("""{ "Diagnostics": { "Indicators": { "Cpu": { "Voltage": "no" } } } }""", "Diagnostics:Indicators:Cpu:Voltage")]

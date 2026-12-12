@@ -16,7 +16,7 @@ An installed `appsettings.json` without the section stays valid and gets the def
 | Field | Meaning |
 |-------|---------|
 | `Boot` | Start of the Windows session that followed the crash; identifies the entry |
-| `PreviousBoot` | Start of the session that crashed |
+| `PreviousBoot` | Start of the session that crashed; unknown for the oldest boot in the event log, whose entry then has no lines |
 | `StopCode` | For example `0x000000D1` |
 | `Recorded` | When Windows logged the crash |
 

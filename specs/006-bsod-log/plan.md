@@ -27,6 +27,7 @@ FluentAssertions 7. No new packages.
 **New folder `ComputerDiagnostics.Worker/Crashes/`**:
 
 - `CrashFinder`: from boot and crash events, the list of crashes with their session bounds.
+- `CapturedLines`: the lines read before the logger opens, or why they could not be read.
 - `HourlyLogReader`: for given session bounds, the lines of the last N minutes, from
   `diagnostics-*.log`.
 - `BsodLog`: the identifiers present, and appending entries by writing a temporary file, flushing it

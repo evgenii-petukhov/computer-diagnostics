@@ -10,5 +10,7 @@ namespace ComputerDiagnostics.Worker.Options
         public string? LogDirectory { get; set; }
 
         public IndicatorOptions Indicators { get; set; } = new();
+
+        public BsodLogOptions BsodLog { get; set; } = new();
     }
 }

@@ -10,11 +10,11 @@ verified. Commit only after the owner approves.
 
 ## Phase 1: The BSOD log (US1)
 
-- [ ] T001 Add `BsodLogOptions` in `Options/`, its defaults in `appsettings.json` and the range check in `SettingsValidator`
-- [ ] T002 Add `CrashFinder` in `ComputerDiagnostics.Worker/Crashes/`
-- [ ] T003 Add `HourlyLogReader` and `BsodLog` in `ComputerDiagnostics.Worker/Crashes/`
-- [ ] T004 Add `BsodRecorder` and wire it in `Program.cs`, capturing the lines before the logger is created
-- [ ] T005 Add tests in `ComputerDiagnostics.Tests/`: sessions from events, both sources giving one crash, late code, lines limited to the session and minutes, two hourly files, no lines, repeated starts, unreadable files, switch off, settings range, capture before old files are deleted
+- [X] T001 Add `BsodLogOptions` in `Options/`, its defaults in `appsettings.json` and the range check in `SettingsValidator`
+- [X] T002 Add `CrashFinder` in `ComputerDiagnostics.Worker/Crashes/`
+- [X] T003 Add `HourlyLogReader` and `BsodLog` in `ComputerDiagnostics.Worker/Crashes/`
+- [X] T004 Add `BsodRecorder` and wire it in `Program.cs`, capturing the lines before the logger is created
+- [X] T005 Add tests in `ComputerDiagnostics.Tests/`: sessions from events, both sources giving one crash, late code, lines limited to the session and minutes, two hourly files, no lines, repeated starts, unreadable files, switch off, settings range, capture before old files are deleted
 
 **Checkpoint 1**: Tests pass and a console run shows quickstart check 2's first part. Stop for review.
 

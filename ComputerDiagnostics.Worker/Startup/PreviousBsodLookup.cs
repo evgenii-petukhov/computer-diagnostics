@@ -29,7 +29,7 @@ namespace ComputerDiagnostics.Worker.Startup
         }
 
         // param1 looks like "0x000000d1 (0x..., 0x..., 0x..., 0x...)".
-        private static Bsod? FromErrorReport(EventEntry entry)
+        internal static Bsod? FromErrorReport(EventEntry entry)
         {
             if (!entry.Data.TryGetValue("param1", out var text) || string.IsNullOrWhiteSpace(text))
             {
@@ -45,7 +45,7 @@ namespace ComputerDiagnostics.Worker.Startup
         }
 
         // BugcheckCode is decimal, and 0 for a restart that was not a BSOD, such as a power cut.
-        private static Bsod? FromKernelPower(EventEntry entry) =>
+        internal static Bsod? FromKernelPower(EventEntry entry) =>
             entry.Data.TryGetValue("BugcheckCode", out var text)
             && uint.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value)
             && value != 0
