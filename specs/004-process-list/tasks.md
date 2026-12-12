@@ -10,11 +10,11 @@ verified. Commit only after the owner approves.
 
 ## Phase 1: The `PROC` line (US1)
 
-- [ ] T001 Add `IProcessReader` and `WindowsProcessReader` in `ComputerDiagnostics.Worker/Hardware/`
-- [ ] T002 Give `Reading` an optional text value and write it in `ComputerDiagnostics.Worker/ReadingFormatter.cs`
-- [ ] T003 Add `ProcessCollector` in `ComputerDiagnostics.Worker/Collectors/` and the `Processes` switch in `Options/IndicatorOptions.cs` and `appsettings.json`
-- [ ] T004 Register both in `ComputerDiagnostics.Worker/Program.cs`, the collector last
-- [ ] T005 Add tests in `ComputerDiagnostics.Tests/`: exact line, grouping, sorting, switch off, `n/a`, line order
+- [X] T001 Add `IProcessReader` and `WindowsProcessReader` in `ComputerDiagnostics.Worker/Hardware/`
+- [X] T002 Give `Reading` an optional text value and write it in `ComputerDiagnostics.Worker/ReadingFormatter.cs`
+- [X] T003 Add `ProcessCollector` in `ComputerDiagnostics.Worker/Collectors/` and the `Processes` switch in `Options/IndicatorOptions.cs` and `appsettings.json`
+- [X] T004 Register both in `ComputerDiagnostics.Worker/Program.cs`, the collector last
+- [X] T005 Add tests in `ComputerDiagnostics.Tests/`: exact line, grouping, sorting, switch off, `n/a`, line order
 
 **Checkpoint 1**: Tests pass and a console run shows quickstart checks 2-3. Stop for review.
 

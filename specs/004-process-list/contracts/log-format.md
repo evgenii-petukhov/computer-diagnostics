@@ -16,3 +16,5 @@ If the list cannot be read:
 ```
 2026-12-12 08:56:39.325 +01:00 [INF] PROC count=n/a names=n/a
 ```
+
+The startup entry `Sensors found:` now ends with `PROC count`.
