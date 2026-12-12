@@ -15,6 +15,7 @@ namespace ComputerDiagnostics.Tests
         private Mock<IHardwareReader> _hardware = null!;
         private Mock<ICounterReader> _counters = null!;
         private IndicatorOptions _indicators = null!;
+        private Mock<IDriveTemperatureReader> _drives = null!;
 
         [SetUp]
         public void SetUp()
@@ -24,6 +25,7 @@ namespace ComputerDiagnostics.Tests
             _counters = new Mock<ICounterReader>();
             _counters.Setup(reader => reader.GetInstances(It.IsAny<string>())).Returns([]);
             _indicators = new IndicatorOptions();
+            _drives = new Mock<IDriveTemperatureReader>();
         }
 
         [Test]
@@ -37,6 +39,7 @@ namespace ComputerDiagnostics.Tests
             collectors.SelectMany(collector => collector.Collect()).Should().BeEmpty();
             _hardware.Invocations.Should().BeEmpty();
             _counters.Invocations.Should().BeEmpty();
+            _drives.Invocations.Should().BeEmpty();
         }
 
         [TestCase("load")]
@@ -109,13 +112,42 @@ namespace ComputerDiagnostics.Tests
             readings.Should().ContainSingle().Which.Name.Should().Be("hotSpot");
         }
 
+        [TestCase("maxTemp")]
+        [TestCase("maxVoltage")]
+        [TestCase("maxFreq")]
+        [TestCase("maxLoad")]
+        public void CpuCores_LeavesOutOnlyTheSwitchedOffIndicator(string name)
+        {
+            _indicators.Cpu.Temperature = name != "maxTemp";
+            _indicators.Cpu.Voltage = name != "maxVoltage";
+            _indicators.Cpu.Frequency = name != "maxFreq";
+            _indicators.Cpu.Utilization = name != "maxLoad";
+
+            var names = new CpuCoreCollector(_hardware.Object, Switches()).Collect().Select(reading => reading.Name);
+
+            names.Should().HaveCount(3).And.NotContain(name);
+        }
+
+        [TestCase(false, true, "temp")]
+        [TestCase(true, false, "load")]
+        public void MemoryUsage_LeavesOutTheSwitchedOffIndicator(bool load, bool temperature, string remaining)
+        {
+            _indicators.Memory.Utilization = load;
+            _indicators.Memory.Temperature = temperature;
+
+            var readings = new MemoryUsageCollector(_hardware.Object, Switches()).Collect();
+
+            readings.Should().ContainSingle().Which.Name.Should().Be(remaining);
+        }
+
         [Test]
         public void Worker_SkipsDisabledComponents()
         {
             var disabled = new Mock<IDataCollector>();
             var options = Options.Create(new SamplingOptions());
 
-            new WorkerService([disabled.Object], options, Mock.Of<ILogger<WorkerService>>()).Sample();
+            new WorkerService([disabled.Object], options, Mock.Of<ISampleBoundary>(), Mock.Of<ILogger<WorkerService>>())
+                .Sample();
 
             disabled.Verify(collector => collector.Collect(), Times.Never);
         }
@@ -127,7 +159,8 @@ namespace ComputerDiagnostics.Tests
             var events = new Mock<IEventLogReader>();
 
             new StartupReport(
-                Collectors(), Switches(), new PreviousBsodLookup(events.Object), Mock.Of<ILogger<StartupReport>>())
+                Collectors(), Switches(), new PreviousBsodLookup(events.Object), Mock.Of<IDriverStatus>(),
+                Mock.Of<ILogger<StartupReport>>())
                 .Write();
 
             events.Invocations.Should().BeEmpty();
@@ -137,9 +170,8 @@ namespace ComputerDiagnostics.Tests
         private void SwitchEverythingOff() => _indicators = new IndicatorOptions
         {
             Cpu = new() { Utilization = false, Frequency = false, Voltage = false, Temperature = false },
-            Memory = new() { Temperature = false },
+            Memory = new() { Temperature = false, Utilization = false },
             Ssd = new() { Activity = false, ResponseTime = false, Temperature = false },
-            IntegratedGpu = new() { Temperature = false },
             DedicatedGpu = new() { Temperature = false, HotSpotTemperature = false },
             PreviousBsod = false,
         };
@@ -156,8 +188,10 @@ namespace ComputerDiagnostics.Tests
             Cpu(),
             new MemoryCollector(Switches()),
             Storage(),
-            new IntegratedGpuCollector(Switches()),
             new DedicatedGpuCollector(_hardware.Object, Switches()),
+            new CpuCoreCollector(_hardware.Object, Switches()),
+            new MemoryUsageCollector(_hardware.Object, Switches()),
+            new DriveTemperatureCollector(_drives.Object, _counters.Object, Switches()),
         ];
     }
 }

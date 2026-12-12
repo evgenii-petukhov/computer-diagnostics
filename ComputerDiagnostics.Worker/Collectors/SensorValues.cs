@@ -6,6 +6,10 @@ namespace ComputerDiagnostics.Worker.Collectors
     {
         /// <summary>The highest value among sensors of this kind and name, or null if there is none.</summary>
         public static float? Max(this IEnumerable<SensorValue> sensors, SensorKind kind, string name) =>
-            sensors.Where(sensor => sensor.Kind == kind && sensor.Name == name).Max(sensor => sensor.Value);
+            sensors.Max(kind, sensorName => sensorName == name);
+
+        /// <summary>The highest value among sensors of this kind whose name matches, or null if there is none.</summary>
+        public static float? Max(this IEnumerable<SensorValue> sensors, SensorKind kind, Func<string, bool> matches) =>
+            sensors.Where(sensor => sensor.Kind == kind && matches(sensor.Name)).Max(sensor => sensor.Value);
     }
 }

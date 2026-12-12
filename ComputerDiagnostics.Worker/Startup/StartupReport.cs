@@ -1,5 +1,6 @@
 using System.Globalization;
 using ComputerDiagnostics.Worker.Collectors;
+using ComputerDiagnostics.Worker.Hardware;
 using ComputerDiagnostics.Worker.Options;
 using Microsoft.Extensions.Options;
 
@@ -13,6 +14,7 @@ namespace ComputerDiagnostics.Worker.Startup
         IEnumerable<IDataCollector> collectors,
         IOptions<DiagnosticsOptions> diagnostics,
         PreviousBsodLookup previousBsod,
+        IDriverStatus driver,
         ILogger<StartupReport> logger) : IHostedService
     {
         public const string StartEntry = "=== SERVICE STARTED ===";
@@ -33,11 +35,25 @@ namespace ComputerDiagnostics.Worker.Startup
             logger.LogInformation(
                 "{Line}",
                 $"Version {version}. Disabled indicators: {(disabled.Count == 0 ? "none" : string.Join(", ", disabled))}");
+            WriteDriverStatus();
             logger.LogInformation("{Line}", $"Sensors found: {FindSensors()}");
 
             if (diagnostics.Value.Indicators.PreviousBsod)
             {
                 WritePreviousBsod();
+            }
+        }
+
+        private void WriteDriverStatus()
+        {
+            try
+            {
+                var installed = driver.InstalledVersion;
+                logger.LogInformation("{Line}", $"PawnIO: {installed?.ToString() ?? "not installed"}");
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception, "PawnIO: the driver state could not be read");
             }
         }
 

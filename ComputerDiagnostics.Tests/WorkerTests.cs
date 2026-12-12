@@ -1,4 +1,5 @@
 using ComputerDiagnostics.Worker.Collectors;
+using ComputerDiagnostics.Worker.Hardware;
 using ComputerDiagnostics.Worker.Options;
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
@@ -54,8 +55,58 @@ namespace ComputerDiagnostics.Tests
                 "read dGPU", "Information: dGPU temp=n/a");
         }
 
+        [Test]
+        public void Sample_PutsEachNewLineAfterTheExistingOneOfItsComponent()
+        {
+            var hardware = new Mock<IHardwareReader>();
+            hardware.Setup(reader => reader.Read(It.IsAny<HardwareKind>())).Returns([]);
+            var counters = new Mock<ICounterReader>();
+            counters.Setup(reader => reader.GetInstances(It.IsAny<string>())).Returns([]);
+            var options = Options.Create(new DiagnosticsOptions());
+
+            // The registration order of Program.cs.
+            Sample(
+                new CpuCollector(hardware.Object, counters.Object, options),
+                new CpuCoreCollector(hardware.Object, options),
+                new MemoryCollector(options),
+                new MemoryUsageCollector(hardware.Object, options),
+                new StorageCollector(hardware.Object, counters.Object, options),
+                new DriveTemperatureCollector(Mock.Of<IDriveTemperatureReader>(), counters.Object, options),
+                new DedicatedGpuCollector(hardware.Object, options));
+
+            _events.Should().Equal(
+                "Information: CPU  tempZone=n/a load=n/a freqAvg=n/a voltage=n/a",
+                "Information: CPU+ maxTemp=n/a maxVoltage=n/a maxFreq=n/a maxLoad=n/a",
+                "Information: MEM  temp=n/a",
+                "Information: MEM+ load=n/a temp=n/a",
+                "Information: SSD  activity=n/a responseTime=n/a temp=n/a",
+                "Information: SSD+ temp=n/a",
+                "Information: dGPU temp=n/a hotSpot=n/a");
+        }
+
+        [Test]
+        public void Sample_ReadsTheProcessorOnceForBothCpuLines()
+        {
+            var hardware = new Mock<IHardwareReader>();
+            hardware.Setup(reader => reader.Read(It.IsAny<HardwareKind>())).Returns([]);
+            var reader = new PerSampleHardwareReader(hardware.Object);
+            var counters = new Mock<ICounterReader>();
+            counters.Setup(mock => mock.GetInstances(It.IsAny<string>())).Returns([]);
+            var options = Options.Create(new DiagnosticsOptions());
+            var worker = new WorkerService(
+                [new CpuCollector(reader, counters.Object, options), new CpuCoreCollector(reader, options)],
+                Options.Create(new SamplingOptions()), reader, _logger.Object);
+            hardware.Invocations.Clear();
+
+            worker.Sample();
+            worker.Sample();
+
+            hardware.Verify(mock => mock.Read(HardwareKind.Cpu), Times.Exactly(2));
+        }
+
         private void Sample(params IDataCollector[] collectors) =>
-            new WorkerService(collectors, Options.Create(new SamplingOptions()), _logger.Object).Sample();
+            new WorkerService(
+                collectors, Options.Create(new SamplingOptions()), Mock.Of<ISampleBoundary>(), _logger.Object).Sample();
 
         private IDataCollector Collector(string component)
         {

@@ -8,8 +8,6 @@ namespace ComputerDiagnostics.Worker.Options
 
         public SsdIndicators Ssd { get; set; } = new();
 
-        public GpuIndicators IntegratedGpu { get; set; } = new();
-
         public DedicatedGpuIndicators DedicatedGpu { get; set; } = new();
 
         public bool PreviousBsod { get; set; } = true;
@@ -29,6 +27,8 @@ namespace ComputerDiagnostics.Worker.Options
     public sealed class MemoryIndicators
     {
         public bool Temperature { get; set; } = true;
+
+        public bool Utilization { get; set; } = true;
     }
 
     public sealed class SsdIndicators
@@ -40,13 +40,10 @@ namespace ComputerDiagnostics.Worker.Options
         public bool Temperature { get; set; } = true;
     }
 
-    public class GpuIndicators
+    public sealed class DedicatedGpuIndicators
     {
         public bool Temperature { get; set; } = true;
-    }
 
-    public sealed class DedicatedGpuIndicators : GpuIndicators
-    {
         public bool HotSpotTemperature { get; set; } = true;
     }
 }

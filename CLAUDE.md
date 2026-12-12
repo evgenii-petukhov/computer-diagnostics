@@ -7,7 +7,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A headless Windows service (.NET 10 worker) that logs hardware readings every 15 seconds, to
 diagnose unpredictable BSODs on the owner's laptop.
 
-The first feature, `specs/001-hardware-logging/`, is implemented.
+Two features are implemented: `specs/001-hardware-logging/` and `specs/002-pawnio-sensors/`, which
+adds the `CPU+`, `MEM+` and `SSD+` lines and overrides 001 where they differ. The owner plans to
+decide in a later feature which of the old and new readings stay.
 
 ## Commands
 
@@ -38,20 +40,22 @@ The project uses GitHub Spec Kit (`/speckit-*` skills). Principles are in
 
 ## Architecture
 
-Details are in `specs/001-hardware-logging/plan.md`. `Program.cs` loads and validates the settings, writes
+Details are in the `plan.md` of each spec. `Program.cs` loads and validates the settings, writes
 the start entry, then runs two hosted services in order: `StartupReport` and `Worker`. The points
 that shape the code:
 
-- One `IDataCollector` per component (CPU, memory, SSD, integrated GPU, dedicated GPU), not per
-  metric. Collectors return readings; only `Worker` writes them.
-- Hardware access sits behind `IHardwareReader` (LibreHardwareMonitor) and
-  `ICounterReader` (performance counters), and event log access behind
-  `IEventLogReader`, so both can be tested with mocks (NUnit, Moq, FluentAssertions 7.x).
+- One `IDataCollector` per log line, not per metric. Collectors return readings; only `Worker`
+  writes them. The registration order in `Program.cs` is the order of the lines.
+- Hardware access sits behind `IHardwareReader` (LibreHardwareMonitor), `ICounterReader`
+  (performance counters), `IDriveTemperatureReader` (Windows drive query), `IDriverStatus` (PawnIO)
+  and `IEventLogReader`, so it can be replaced by mocks (NUnit, Moq, FluentAssertions 7.x).
+- `PerSampleHardwareReader` refreshes each kind of hardware once per sample, because the library
+  measures load since the previous refresh. `Worker` marks each sample through `ISampleBoundary`.
 - `Worker` writes one line per component and each line must be on the physical disk before the
   next component is read. Serilog's default flush only reaches the Windows file cache, which a
   BSOD loses, so a `FileLifecycleHooks` stream wrapper is needed. No async or buffered sinks.
-- Every indicator has an on/off switch under `Diagnostics:Indicators`. A disabled one is not
-  queried at all. Defaults are duplicated in `appsettings.json` and the options classes.
+- There is one on/off switch per quantity under `Diagnostics:Indicators`, covering the old and the
+  new field. A disabled one is not queried at all. Defaults are duplicated in `appsettings.json` and the options classes.
   Each collector checks its own switches, including before priming counters in its constructor. A
   test keeps the two sets of defaults identical.
 - The interval is in the `Sampling` section. All sections are validated before the host starts, and
@@ -64,9 +68,12 @@ that shape the code:
 
 ## Hardware constraints
 
-- No kernel sensor driver (PawnIO is deferred by the owner's choice). CPU temperature is
-  therefore the ACPI thermal zone and must not be labelled as a per-core maximum.
-  On this machine the zone barely moves under load, so it says little about CPU temperature.
+- PawnIO is optional and installed by the owner, never by the service or its scripts. Without it
+  the service must still start and log everything else.
+- `CPU tempZone` is the ACPI thermal zone and must not be labelled as a per-core maximum. On this
+  machine it barely moves under load; `CPU+ maxTemp`, which needs PawnIO, does.
 - The installed service runs as LocalSystem in session 0, so sensor behaviour seen in a
   non-elevated console run can differ.
-- SSD, memory and integrated GPU temperatures are unavailable, also to the installed service.
+- LibreHardwareMonitor does not see the system drive; `SSD+` reads its temperature from Windows.
+- No memory module temperature is available, also with PawnIO. With the driver installed, the
+  library probes the modules whenever it reads memory.

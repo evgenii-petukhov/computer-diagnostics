@@ -1,4 +1,5 @@
 using ComputerDiagnostics.Worker.Collectors;
+using ComputerDiagnostics.Worker.Hardware;
 using ComputerDiagnostics.Worker.Options;
 using ComputerDiagnostics.Worker.Startup;
 using FluentAssertions;
@@ -16,11 +17,13 @@ namespace ComputerDiagnostics.Tests
         private readonly List<string> _log = [];
         private Mock<IEventLogReader> _events = null!;
         private Mock<ILogger<StartupReport>> _logger = null!;
+        private Mock<IDriverStatus> _driver = null!;
 
         [SetUp]
         public void SetUp()
         {
             _log.Clear();
+            _driver = new Mock<IDriverStatus>();
             _events = new Mock<IEventLogReader>();
             _events.Setup(reader => reader.ReadNewestFirst(It.IsAny<string>(), It.IsAny<int>())).Returns([]);
             _logger = new Mock<ILogger<StartupReport>>();
@@ -73,6 +76,7 @@ namespace ComputerDiagnostics.Tests
 
             _log.Should().Equal(
                 "Version 1.0.0. Disabled indicators: none",
+                "PawnIO: not installed",
                 "Sensors found: CPU load",
                 "Previous BSOD: none found");
         }
@@ -88,6 +92,26 @@ namespace ComputerDiagnostics.Tests
 
             _log[0].Should().EndWith(
                 "Disabled indicators: Cpu:Voltage, DedicatedGpu:HotSpotTemperature, PreviousBsod");
+        }
+
+        [Test]
+        public void Write_LogsTheDriverVersion()
+        {
+            _driver.SetupGet(driver => driver.InstalledVersion).Returns(new Version(2, 2, 0));
+
+            Report(new IndicatorOptions());
+
+            _log.Should().Contain("PawnIO: 2.2.0");
+        }
+
+        [Test]
+        public void Write_WhenTheDriverStateCannotBeRead_LogsItAndContinues()
+        {
+            _driver.SetupGet(driver => driver.InstalledVersion).Throws(new UnauthorizedAccessException());
+
+            Report(new IndicatorOptions());
+
+            _log.Should().ContainInOrder("PawnIO: the driver state could not be read", "Previous BSOD: none found");
         }
 
         [Test]
@@ -144,6 +168,7 @@ namespace ComputerDiagnostics.Tests
                 collectors,
                 Options.Create(new DiagnosticsOptions { Indicators = indicators }),
                 new PreviousBsodLookup(_events.Object),
+                _driver.Object,
                 _logger.Object).Write();
 
         private void ErrorReports(params EventEntry[] entries) => _events

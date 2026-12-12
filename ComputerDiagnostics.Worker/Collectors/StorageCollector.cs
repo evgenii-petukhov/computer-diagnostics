@@ -6,7 +6,7 @@ namespace ComputerDiagnostics.Worker.Collectors
 {
     public sealed class StorageCollector : IDataCollector
     {
-        private const string Disk = "PhysicalDisk";
+        private const string Disk = SystemDisk.Category;
         private const string IdleTime = "% Idle Time";
         private const string TransferTime = "Avg. Disk sec/Transfer";
 
@@ -26,10 +26,7 @@ namespace ComputerDiagnostics.Worker.Collectors
                 return;
             }
 
-            // Instances are named like "0 C:". Using the system disk keeps other drives out.
-            var systemDrive = Path.GetPathRoot(Environment.SystemDirectory)!.TrimEnd('\\');
-            _systemDisk = counters.GetInstances(Disk)
-                .FirstOrDefault(instance => instance.Split(' ').Contains(systemDrive, StringComparer.OrdinalIgnoreCase));
+            _systemDisk = SystemDisk.Find(counters);
 
             // Prime the averaging counters so the first sample has values.
             if (_indicators.Activity)
