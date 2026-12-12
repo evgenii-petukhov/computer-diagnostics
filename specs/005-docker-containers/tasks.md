@@ -10,10 +10,10 @@ verified. Commit only after the owner approves.
 
 ## Phase 1: The `DOCK` line (US1)
 
-- [ ] T001 Add `IContainerReader` and `DockerContainerReader` in `ComputerDiagnostics.Worker/Hardware/`
-- [ ] T002 Add `ContainerCollector` in `ComputerDiagnostics.Worker/Collectors/` and the `DockerContainers` switch in `Options/IndicatorOptions.cs` and `appsettings.json`
-- [ ] T003 Register both in `ComputerDiagnostics.Worker/Program.cs`, the collector last
-- [ ] T004 Add tests in `ComputerDiagnostics.Tests/`: exact line, sorting, empty, `n/a`, switch off, line order, the reader against a test pipe including the time limit
+- [X] T001 Add `IContainerReader` and `DockerContainerReader` in `ComputerDiagnostics.Worker/Hardware/`
+- [X] T002 Add `ContainerCollector` in `ComputerDiagnostics.Worker/Collectors/` and the `DockerContainers` switch in `Options/IndicatorOptions.cs` and `appsettings.json`
+- [X] T003 Register both in `ComputerDiagnostics.Worker/Program.cs`, the collector last
+- [X] T004 Add tests in `ComputerDiagnostics.Tests/`: exact line, sorting, empty, `n/a`, switch off, line order, the reader against a test pipe including the time limit
 
 **Checkpoint 1**: Tests pass and a console run shows quickstart checks 2-3. Stop for review.
 

@@ -12,6 +12,8 @@ namespace ComputerDiagnostics.Worker.Options
 
         public bool Processes { get; set; } = true;
 
+        public bool DockerContainers { get; set; } = true;
+
         public bool PreviousBsod { get; set; } = true;
     }
 

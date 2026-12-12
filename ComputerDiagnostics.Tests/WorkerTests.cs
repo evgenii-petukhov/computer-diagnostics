@@ -69,14 +69,16 @@ namespace ComputerDiagnostics.Tests
                 new MemoryCollector(Mock.Of<IMemoryReader>(), options),
                 new StorageCollector(Mock.Of<IDriveTemperatureReader>(), counters, options),
                 new DedicatedGpuCollector(hardware, options),
-                new ProcessCollector(Mock.Of<IProcessReader>(reader => reader.ReadFileNames() == null), options));
+                new ProcessCollector(Mock.Of<IProcessReader>(reader => reader.ReadFileNames() == null), options),
+                new ContainerCollector(Mock.Of<IContainerReader>(reader => reader.ReadRunning() == null), options));
 
             _events.Should().Equal(
                 "Information: CPU  maxTemp=n/a maxVoltage=n/a maxFreq=n/a maxLoad=n/a",
                 "Information: MEM  load=n/a",
                 "Information: SSD  temp=n/a activity=n/a responseTime=n/a",
                 "Information: dGPU temp=n/a hotSpot=n/a",
-                "Information: PROC count=n/a names=n/a");
+                "Information: PROC count=n/a names=n/a",
+                "Information: DOCK count=n/a names=n/a");
         }
 
         private void Sample(params IDataCollector[] collectors) =>

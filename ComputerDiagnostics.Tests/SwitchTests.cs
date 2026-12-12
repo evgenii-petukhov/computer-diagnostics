@@ -19,6 +19,7 @@ namespace ComputerDiagnostics.Tests
         private Mock<IDriverStatus> _driver = null!;
         private Mock<IMemoryReader> _memory = null!;
         private Mock<IProcessReader> _processes = null!;
+        private Mock<IContainerReader> _containers = null!;
 
         [SetUp]
         public void SetUp()
@@ -32,6 +33,7 @@ namespace ComputerDiagnostics.Tests
             _driver = new Mock<IDriverStatus>();
             _memory = new Mock<IMemoryReader>();
             _processes = new Mock<IProcessReader>();
+            _containers = new Mock<IContainerReader>();
         }
 
         [Test]
@@ -49,6 +51,7 @@ namespace ComputerDiagnostics.Tests
             _driver.Invocations.Should().BeEmpty();
             _memory.Invocations.Should().BeEmpty();
             _processes.Invocations.Should().BeEmpty();
+            _containers.Invocations.Should().BeEmpty();
         }
 
         [TestCase("load")]
@@ -173,6 +176,7 @@ namespace ComputerDiagnostics.Tests
             Ssd = new() { Activity = false, ResponseTime = false, Temperature = false },
             DedicatedGpu = new() { Temperature = false, HotSpotTemperature = false },
             Processes = false,
+            DockerContainers = false,
             PreviousBsod = false,
         };
 
@@ -190,6 +194,7 @@ namespace ComputerDiagnostics.Tests
             Storage(),
             new DedicatedGpuCollector(_hardware.Object, Switches()),
             new ProcessCollector(_processes.Object, Switches()),
+            new ContainerCollector(_containers.Object, Switches()),
         ];
     }
 }

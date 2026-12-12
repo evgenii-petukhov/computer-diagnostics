@@ -16,6 +16,7 @@ namespace ComputerDiagnostics.Tests
         private Mock<IDriveTemperatureReader> _drives = null!;
         private Mock<IMemoryReader> _memory = null!;
         private Mock<IProcessReader> _processes = null!;
+        private Mock<IContainerReader> _containers = null!;
         private IndicatorOptions _indicators = null!;
 
         [SetUp]
@@ -26,6 +27,7 @@ namespace ComputerDiagnostics.Tests
             _drives = new Mock<IDriveTemperatureReader>();
             _memory = new Mock<IMemoryReader>();
             _processes = new Mock<IProcessReader>();
+            _containers = new Mock<IContainerReader>();
             _hardware = new Mock<IHardwareReader>();
             _hardware.Setup(reader => reader.Read(It.IsAny<HardwareKind>())).Returns([]);
             _counters = new Mock<ICounterReader>();
@@ -174,6 +176,30 @@ namespace ComputerDiagnostics.Tests
         }
 
         [Test]
+        public void Containers_AreSortedByNameAndShownWithTheirImage()
+        {
+            Containers(new("web", "nginx:latest"), new("Cache", "redis:7"));
+
+            Line(Docker()).Should().Be("DOCK count=2 names=Cache(redis:7)|web(nginx:latest)");
+        }
+
+        [Test]
+        public void Containers_WhenNoneIsRunning_ReportZero()
+        {
+            Containers();
+
+            Line(Docker()).Should().Be("DOCK count=0 names=");
+        }
+
+        [Test]
+        public void Containers_WhenDockerCannotBeAsked_ReportNotAvailable()
+        {
+            _containers.Setup(reader => reader.ReadRunning()).Returns((IReadOnlyList<ContainerInfo>?)null);
+
+            Line(Docker()).Should().Be("DOCK count=n/a names=n/a");
+        }
+
+        [Test]
         public void Storage_ReadsTheSystemDisk()
         {
             var drive = Path.GetPathRoot(Environment.SystemDirectory)!.TrimEnd('\\');
@@ -233,6 +259,11 @@ namespace ComputerDiagnostics.Tests
         private StorageCollector Storage() => new(_drives.Object, _counters.Object, Switches());
 
         private ProcessCollector Processes() => new(_processes.Object, Switches());
+
+        private ContainerCollector Docker() => new(_containers.Object, Switches());
+
+        private void Containers(params ContainerInfo[] containers) =>
+            _containers.Setup(reader => reader.ReadRunning()).Returns(containers);
 
         private void Running(params string[] names) =>
             _processes.Setup(reader => reader.ReadFileNames()).Returns(names);
