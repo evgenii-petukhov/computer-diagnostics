@@ -8,34 +8,35 @@ before a crash survive it.
 
 | Line | Readings |
 |------|----------|
-| `CPU` | Thermal zone temperature, utilization, average frequency (approximate), voltage |
-| `CPU+` | Highest core temperature, voltage, frequency and load across the cores |
-| `MEM` | Temperature |
-| `MEM+` | Usage, module temperature |
-| `SSD` | Activity, response time, temperature |
-| `SSD+` | Temperature of the system drive, as Windows reports it |
+| `CPU` | Highest core temperature, voltage, frequency and load across the cores |
+| `MEM` | Usage |
+| `SSD` | Temperature, activity and response time of the system drive |
 | `dGPU` | Temperature, hot spot temperature |
 
-The `+` lines were added later and are logged next to the original ones for comparison.
+Without the [PawnIO](https://pawnio.eu) driver the `CPU` line holds other readings, see
+[Sensor driver](#sensor-driver).
 
 Each start is marked with `=== SERVICE STARTED ===`, followed by the version, the PawnIO version,
 the sensors found and the stop code of the previous BSOD.
 
 ```
-2026-12-07 14:03:15.120 +01:00 [INF] CPU  tempZone=48C load=12.4% freqAvg=1720MHz voltage=n/a
-2026-12-07 14:03:15.131 +01:00 [INF] CPU+ maxTemp=59C maxVoltage=1.23V maxFreq=4408MHz maxLoad=30.0%
-2026-12-07 14:03:15.138 +01:00 [INF] MEM  temp=n/a
-2026-12-07 14:03:15.140 +01:00 [INF] MEM+ load=49.1% temp=n/a
-2026-12-07 14:03:15.161 +01:00 [INF] SSD  activity=0.8% responseTime=0.11ms temp=n/a
-2026-12-07 14:03:15.170 +01:00 [INF] SSD+ temp=39C
+2026-12-07 14:03:15.120 +01:00 [INF] CPU  maxTemp=59C maxVoltage=1.23V maxFreq=4408MHz maxLoad=30.0%
+2026-12-07 14:03:15.138 +01:00 [INF] MEM  load=49.1%
+2026-12-07 14:03:15.161 +01:00 [INF] SSD  temp=39C activity=0.8% responseTime=0.11ms
 2026-12-07 14:03:15.204 +01:00 [INF] dGPU temp=44C hotSpot=48C
 ```
 
 ## Sensor driver
 
-`CPU+` temperature, voltage and frequency need the [PawnIO](https://pawnio.eu) driver. It is
-optional: without it those readings are `n/a` and everything else is logged. The service does not
-install it. To add it, run this as administrator:
+The core temperature, voltage and frequency need the PawnIO driver. It is optional: without it the
+`CPU` line shows the firmware's temperature zone, the total load and the average frequency
+(approximate) instead, and the other lines are unchanged:
+
+```
+2026-12-07 14:03:15.120 +01:00 [INF] CPU  tempZone=48C load=12.4% freqAvg=1720MHz voltage=n/a
+```
+
+The service does not install the driver. To add it, run this as administrator:
 
 ```powershell
 winget install namazso.PawnIO
@@ -47,11 +48,10 @@ installed it.
 
 ## Limitations
 
-- `tempZone` is a temperature zone defined by the firmware, not a CPU core temperature. On the
-  machine this was built for it barely changes under load; use `CPU+ maxTemp` to judge overheating.
-- `CPU+ maxVoltage` is the voltage the CPU requests, not one measured on the board.
-- `CPU voltage`, `MEM temp` and `SSD temp` are `n/a` on the machine this was built for, and so is
-  `MEM+ temp`, also with PawnIO.
+- `maxVoltage` is the voltage the CPU requests, not one measured on the board.
+- `tempZone`, logged without PawnIO, is a temperature zone defined by the firmware, not a CPU core
+  temperature. On the machine this was built for it barely changes under load.
+- Memory module temperature is not logged: the machine this was built for reports none.
 - A spike between two samples is not recorded.
 - If the log folder cannot be written to, the service keeps running without logging.
 - A sensor read that hangs stops further sampling.
@@ -67,7 +67,9 @@ Requires Windows and the .NET 10 SDK.
 ```
 
 The service is installed in `C:\Program Files\ComputerDiagnostics`, starts at boot and appears as
-**Computer Diagnostics**. Run both scripts again to update it; the installed settings are kept.
+**Computer Diagnostics**. Run both scripts again to update it; the installed settings are kept. If an
+update removes a setting, delete it from the installed `appsettings.json`, or the service will not
+start; the log names the setting.
 
 To remove it, run `.\scripts\uninstall.ps1` as administrator. The logs are kept.
 
@@ -96,9 +98,8 @@ Edit `C:\Program Files\ComputerDiagnostics\appsettings.json` as administrator, t
 | `Diagnostics:LogDirectory` | `null` (the folder above) | `null` or a full path |
 | `Diagnostics:Indicators:*` | `true` | `true` or `false` |
 
-There is one indicator per quantity, so `Cpu:Temperature` covers both `tempZone` and `maxTemp`. A
-switched-off indicator is neither read nor logged. One exception: with PawnIO installed, the memory
-modules are probed unless both `Memory:Utilization` and `Memory:Temperature` are off.
+There is one indicator per quantity, so `Cpu:Temperature` covers both `maxTemp` and `tempZone`. A
+switched-off indicator is neither read nor logged.
 
 The service does not start if a settings file is not valid JSON, has an unknown section or key, or
 has a value that is not allowed. The reason is written to the default log folder.
@@ -114,5 +115,6 @@ dotnet run --project ComputerDiagnostics.Worker -- --Diagnostics:LogDirectory=C:
 A console run writes to the log file, not to the console.
 
 The project follows spec-driven development with [GitHub Spec Kit](https://github.com/github/spec-kit).
-The service is specified in [specs/001-hardware-logging](specs/001-hardware-logging/spec.md), and the
-`+` lines in [specs/002-pawnio-sensors](specs/002-pawnio-sensors/spec.md).
+The service is specified in [specs/001-hardware-logging](specs/001-hardware-logging/spec.md), changed
+by [002-pawnio-sensors](specs/002-pawnio-sensors/spec.md) and
+[003-merge-log-lines](specs/003-merge-log-lines/spec.md), the later ones taking precedence.

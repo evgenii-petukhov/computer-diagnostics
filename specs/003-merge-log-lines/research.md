@@ -24,3 +24,9 @@ from sample to sample and hide a driver that stopped working.
 
 The per-sample cache from 002 existed because two lines read the processor. With one `CPU` line it
 has no work left. Load is still measured since the previous read.
+
+## Acceptance results (2026-12-12)
+
+The installed service, with PawnIO 2.2.0, logged the four lines with a value in every field and no
+errors in the first minutes after the update. The first start failed as intended on the leftover
+`Memory:Temperature` setting, until it was deleted.

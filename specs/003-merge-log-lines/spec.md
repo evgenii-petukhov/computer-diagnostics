@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-12
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "Now I want to merge some log entries, such as CPU and CPU+, Memory and
 Memory+, SSD and SSD+. Some indicators should be removed. See the target log sample below."
