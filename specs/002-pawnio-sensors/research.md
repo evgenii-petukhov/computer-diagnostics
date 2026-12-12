@@ -36,11 +36,27 @@ hardware twice and needs a second `HardwareKind`).
 Installed by the owner with `winget install namazso.PawnIO` (2.2.0 at the time of writing).
 LibreHardwareMonitor 0.9.6 exposes `PawnIo.IsInstalled` and `PawnIo.Version`.
 
+## Acceptance results (2026-12-12)
+
+The owner installed PawnIO, ran the quickstart and reported that all checks pass. The installed
+service's log then showed, over its first 18 samples with the driver:
+
+| Reading | Range |
+|---------|-------|
+| `maxTemp` | 41 to 59 C |
+| `maxVoltage` | 0.73 to 1.27 V |
+| `maxFreq` | 1302 to 4508 MHz |
+| `maxLoad` | 4.6 to 30 % |
+| `tempZone` (all samples in the retained logs) | 47 to 49 C |
+
+`SSD+ temp` had a value in every one of those samples, `MEM+ temp` in none. The sensor names in
+the collectors needed no correction.
+
 ## Open risks
 
 | Risk | Note |
 |------|------|
-| Values with PawnIO are unverified | Sensor names and availability are confirmed in Phase 2 |
+| **Confirmed:** no memory module temperature | `MEM+ temp` is `n/a` with PawnIO. The cause (no sensor, or modules not detected) was not determined |
 | Driver read before the `CPU` line | Once installed, the refresh for `load` also reads the driver sensors used by `CPU+`, so a crash there loses that sample |
 | Driver on a crashing machine | Note the install date, so a change in the crashes can be attributed |
 | Module sensors use the SMBus | With PawnIO installed, the library probes the modules when it opens the memory session, even with `Memory:Temperature` off. Only switching off both `Memory:Utilization` and `Memory:Temperature` avoids it. This falls short of FR-010; to be decided |

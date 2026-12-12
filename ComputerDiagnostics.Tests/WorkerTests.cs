@@ -56,7 +56,7 @@ namespace ComputerDiagnostics.Tests
         }
 
         [Test]
-        public void Sample_KeepsTheExistingLinesAndAddsTheNewOnesAfterThem()
+        public void Sample_PutsEachNewLineAfterTheExistingOneOfItsComponent()
         {
             var hardware = new Mock<IHardwareReader>();
             hardware.Setup(reader => reader.Read(It.IsAny<HardwareKind>())).Returns([]);
@@ -67,21 +67,21 @@ namespace ComputerDiagnostics.Tests
             // The registration order of Program.cs.
             Sample(
                 new CpuCollector(hardware.Object, counters.Object, options),
-                new MemoryCollector(options),
-                new StorageCollector(hardware.Object, counters.Object, options),
-                new DedicatedGpuCollector(hardware.Object, options),
                 new CpuCoreCollector(hardware.Object, options),
+                new MemoryCollector(options),
                 new MemoryUsageCollector(hardware.Object, options),
-                new DriveTemperatureCollector(Mock.Of<IDriveTemperatureReader>(), counters.Object, options));
+                new StorageCollector(hardware.Object, counters.Object, options),
+                new DriveTemperatureCollector(Mock.Of<IDriveTemperatureReader>(), counters.Object, options),
+                new DedicatedGpuCollector(hardware.Object, options));
 
             _events.Should().Equal(
                 "Information: CPU  tempZone=n/a load=n/a freqAvg=n/a voltage=n/a",
-                "Information: MEM  temp=n/a",
-                "Information: SSD  activity=n/a responseTime=n/a temp=n/a",
-                "Information: dGPU temp=n/a hotSpot=n/a",
                 "Information: CPU+ maxTemp=n/a maxVoltage=n/a maxFreq=n/a maxLoad=n/a",
+                "Information: MEM  temp=n/a",
                 "Information: MEM+ load=n/a temp=n/a",
-                "Information: SSD+ temp=n/a");
+                "Information: SSD  activity=n/a responseTime=n/a temp=n/a",
+                "Information: SSD+ temp=n/a",
+                "Information: dGPU temp=n/a hotSpot=n/a");
         }
 
         [Test]

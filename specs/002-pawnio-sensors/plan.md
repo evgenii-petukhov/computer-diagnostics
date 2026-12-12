@@ -4,7 +4,8 @@
 
 ## Summary
 
-Three new collectors add the `CPU+`, `MEM+` and `SSD+` lines after the existing ones.
+Three new collectors add the `CPU+`, `MEM+` and `SSD+` lines, each after the existing line of its
+component.
 `IntegratedGpuCollector` is deleted. The other existing collectors behave as before; `StorageCollector`
 now shares the system disk lookup with the drive temperature.
 
@@ -18,7 +19,7 @@ the PawnIO driver.
 | Principle | How the plan meets it |
 |-----------|-----------------------|
 | I. Spec First | No code until the spec is approved |
-| II. Evidence Survives a Crash | One flushed line per collector; new lines last |
+| II. Evidence Survives a Crash | Each line is flushed before the next collector runs |
 | III. Honest Readings | `n/a` when missing |
 | IV. Small Footprint | The owner has decided to use PawnIO; switched-off readings are not queried |
 | V. Testable Without Hardware | New drive temperature interface; collectors return data |
@@ -29,8 +30,8 @@ No violations.
 
 ### Collectors
 
-`IntegratedGpuCollector`, its registration and its tests are removed. The new collectors are
-registered after `DedicatedGpuCollector`, in this order:
+`IntegratedGpuCollector`, its registration and its tests are removed. Each new collector is
+registered after the existing one of its component:
 
 | Collector | Line | Readings | Source |
 |-----------|------|----------|--------|

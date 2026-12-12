@@ -24,16 +24,16 @@ Stop for review.
 
 ## Phase 2: PawnIO (US1)
 
-- [ ] T008 The owner installs PawnIO and runs quickstart checks 4-5
-- [ ] T009 [US1] List the sensors with the driver (administrator), and correct the sensor names in `ComputerDiagnostics.Worker/Collectors/` and their tests
-- [ ] T010 [US1] The owner runs quickstart checks 6-8
+- [X] T008 The owner installs PawnIO and runs quickstart checks 4-5
+- [X] T009 [US1] List the sensors with the driver (administrator), and correct the sensor names in `ComputerDiagnostics.Worker/Collectors/` and their tests
+- [X] T010 [US1] The owner runs quickstart checks 6-8
 
 **Checkpoint 2**: Core readings have plausible values, or the reason for `n/a` is recorded. Stop
 for review.
 
 ## Phase 3: Polish
 
-- [ ] T011 Record the results in `research.md`
+- [X] T011 Record the results in `research.md`
 - [ ] T012 [P] Update `README.md` and `CLAUDE.md` (lines logged, PawnIO, new interface, hardware constraints)
 
 **Checkpoint 3**: Documents match the service. Stop for final review.

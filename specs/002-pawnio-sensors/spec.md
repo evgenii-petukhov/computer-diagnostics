@@ -58,7 +58,7 @@ the readings logged today.
 
 1. **Given** the new version runs, **When** a sample is taken, **Then** the `CPU`, `MEM`, `SSD` and
    `dGPU` lines have the same names, order, meaning and sources as before, there is no `iGPU`
-   line, and the new lines follow them.
+   line, and each new line follows the existing line of its component.
 2. **Given** the service starts, **When** the startup report is written, **Then** it says whether
    PawnIO is installed and which version.
 
@@ -66,8 +66,9 @@ the readings logged today.
 
 - The CPU readings that need PawnIO are `n/a` if the driver is missing or blocked.
 - A failure in a new reading does not stop the other lines.
-- A crash during a new reading does not lose the existing lines of that sample. The processor is
-  the exception: it is read once for both CPU lines, before the first of them is written.
+- A crash during a reading keeps the lines already written for that sample. New lines sit between
+  the existing ones, so a crash during a new reading loses the existing lines after it. The
+  processor is read once for both CPU lines, before the first of them is written.
 
 ## Requirements *(mandatory)*
 
@@ -78,7 +79,7 @@ the readings logged today.
 - **FR-002**: Each sample MUST have a `MEM+` line with physical memory usage in percent and the
   highest memory module temperature.
 - **FR-003**: Each sample MUST have an `SSD+` line with the system drive temperature.
-- **FR-004**: The new lines MUST come after the four remaining existing lines.
+- **FR-004**: The lines MUST come in this order: `CPU`, `CPU+`, `MEM`, `MEM+`, `SSD`, `SSD+`, `dGPU`.
 - **FR-005**: The `CPU`, `MEM`, `SSD` and `dGPU` lines MUST NOT change, including the fields that stay
   `n/a`.
 - **FR-006**: A reading MUST come from LibreHardwareMonitor without the driver where it can expose
