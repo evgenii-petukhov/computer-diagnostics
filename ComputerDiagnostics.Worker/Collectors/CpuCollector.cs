@@ -6,8 +6,8 @@ namespace ComputerDiagnostics.Worker.Collectors
 {
     /// <summary>
     /// With the sensor driver, the highest value of each quantity across the processor cores.
-    /// Without it, what can be read then: the ACPI thermal zone, the total load and the average
-    /// frequency.
+    /// Without it, or if it gives no core reading, what can be read then: the ACPI thermal zone,
+    /// the total load and the average frequency.
     /// </summary>
     public sealed class CpuCollector : IDataCollector
     {
@@ -18,7 +18,7 @@ namespace ComputerDiagnostics.Worker.Collectors
         private readonly IHardwareReader _hardware;
         private readonly ICounterReader _counters;
         private readonly CpuIndicators _indicators;
-        private readonly bool _hasDriver;
+        private readonly bool _useCores;
 
         public CpuCollector(
             IHardwareReader hardware, ICounterReader counters, IDriverStatus driver,
@@ -33,16 +33,15 @@ namespace ComputerDiagnostics.Worker.Collectors
                 return;
             }
 
-            _hasDriver = IsInstalled(driver);
+            var installed = IsInstalled(driver);
 
             // Load and frequency are averages since the previous read: prime them so that the
-            // first sample has real values.
-            if (_indicators.Utilization)
-            {
-                PrimeLoad();
-            }
+            // first sample has real values. With the driver, this read also shows whether it gives
+            // anything: in a virtual machine it can be installed and read nothing.
+            var first = installed || _indicators.Utilization ? ReadAtStart() : [];
+            _useCores = installed && HasCoreReading(first);
 
-            if (_indicators.Frequency && !_hasDriver)
+            if (_indicators.Frequency && !_useCores)
             {
                 ReadPerformancePercent();
             }
@@ -60,7 +59,7 @@ namespace ComputerDiagnostics.Worker.Collectors
                 return [];
             }
 
-            return _hasDriver ? CollectCoreMaximums() : CollectWithoutDriver();
+            return _useCores ? CollectCoreMaximums() : CollectFallback();
         }
 
         private List<Reading> CollectCoreMaximums()
@@ -70,20 +69,17 @@ namespace ComputerDiagnostics.Worker.Collectors
 
             if (_indicators.Temperature)
             {
-                readings.Add(new("maxTemp", sensors.Max(SensorKind.Temperature, "Core Max"), "C"));
+                readings.Add(new("maxTemp", MaxTemperature(sensors), "C"));
             }
 
             if (_indicators.Voltage)
             {
-                var volts = sensors.Max(SensorKind.Voltage, name => name.StartsWith("CPU Core", StringComparison.Ordinal));
-                readings.Add(new("maxVoltage", volts, "V"));
+                readings.Add(new("maxVoltage", MaxVoltage(sensors), "V"));
             }
 
             if (_indicators.Frequency)
             {
-                // The bus clock is not a core clock.
-                var clock = sensors.Max(SensorKind.Clock, name => name.StartsWith("CPU Core #", StringComparison.Ordinal));
-                readings.Add(new("maxFreq", clock, "MHz"));
+                readings.Add(new("maxFreq", MaxClock(sensors), "MHz"));
             }
 
             if (_indicators.Utilization)
@@ -94,7 +90,7 @@ namespace ComputerDiagnostics.Worker.Collectors
             return readings;
         }
 
-        private List<Reading> CollectWithoutDriver()
+        private List<Reading> CollectFallback()
         {
             var readings = new List<Reading>();
 
@@ -124,6 +120,22 @@ namespace ComputerDiagnostics.Worker.Collectors
             return readings;
         }
 
+        private static bool HasCoreReading(IReadOnlyList<SensorValue> sensors) =>
+            MaxTemperature(sensors) is not null || MaxVoltage(sensors) is not null || MaxClock(sensors) is not null;
+
+        private static float? MaxTemperature(IReadOnlyList<SensorValue> sensors) =>
+            Measured(sensors.Max(SensorKind.Temperature, "Core Max"));
+
+        private static float? MaxVoltage(IReadOnlyList<SensorValue> sensors) =>
+            Measured(sensors.Max(SensorKind.Voltage, name => name.StartsWith("CPU Core", StringComparison.Ordinal)));
+
+        // The bus clock is not a core clock.
+        private static float? MaxClock(IReadOnlyList<SensorValue> sensors) =>
+            Measured(sensors.Max(SensorKind.Clock, name => name.StartsWith("CPU Core #", StringComparison.Ordinal)));
+
+        // A core cannot be at 0 degrees, volts or hertz while it runs this: nothing was measured.
+        private static float? Measured(float? value) => value > 0 ? value : null;
+
         private static bool IsInstalled(IDriverStatus driver)
         {
             try
@@ -137,15 +149,16 @@ namespace ComputerDiagnostics.Worker.Collectors
             }
         }
 
-        private void PrimeLoad()
+        private IReadOnlyList<SensorValue> ReadAtStart()
         {
             try
             {
-                _hardware.Read(HardwareKind.Cpu);
+                return _hardware.Read(HardwareKind.Cpu);
             }
             catch (Exception)
             {
                 // The same failure happens again in Collect, where it is logged.
+                return [];
             }
         }
 

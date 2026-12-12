@@ -48,6 +48,9 @@ The core temperature, voltage and frequency need the PawnIO driver. It is option
 2026-12-07 14:03:15.120 +01:00 [INF] CPU  tempZone=48C load=12.4% freqAvg=1720MHz voltage=n/a
 ```
 
+The same line is logged if the driver is installed but gives no core reading when the service starts,
+as in a virtual machine.
+
 The service does not install the driver. To add it, run this as administrator:
 
 ```powershell
@@ -171,5 +174,6 @@ The service is specified in [specs/001-hardware-logging](specs/001-hardware-logg
 by [002-pawnio-sensors](specs/002-pawnio-sensors/spec.md),
 [003-merge-log-lines](specs/003-merge-log-lines/spec.md),
 [004-process-list](specs/004-process-list/spec.md),
-[005-docker-containers](specs/005-docker-containers/spec.md) and
-[006-bsod-log](specs/006-bsod-log/spec.md), the later ones taking precedence.
+[005-docker-containers](specs/005-docker-containers/spec.md),
+[006-bsod-log](specs/006-bsod-log/spec.md) and
+[007-cpu-fallback](specs/007-cpu-fallback/spec.md), the later ones taking precedence.
