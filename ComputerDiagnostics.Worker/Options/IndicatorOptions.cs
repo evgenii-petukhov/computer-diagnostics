@@ -10,6 +10,8 @@ namespace ComputerDiagnostics.Worker.Options
 
         public DedicatedGpuIndicators DedicatedGpu { get; set; } = new();
 
+        public bool Processes { get; set; } = true;
+
         public bool PreviousBsod { get; set; } = true;
     }
 

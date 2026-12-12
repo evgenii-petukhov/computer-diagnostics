@@ -15,6 +15,7 @@ namespace ComputerDiagnostics.Tests
         private Mock<IDriverStatus> _driver = null!;
         private Mock<IDriveTemperatureReader> _drives = null!;
         private Mock<IMemoryReader> _memory = null!;
+        private Mock<IProcessReader> _processes = null!;
         private IndicatorOptions _indicators = null!;
 
         [SetUp]
@@ -24,6 +25,7 @@ namespace ComputerDiagnostics.Tests
             _driver = new Mock<IDriverStatus>();
             _drives = new Mock<IDriveTemperatureReader>();
             _memory = new Mock<IMemoryReader>();
+            _processes = new Mock<IProcessReader>();
             _hardware = new Mock<IHardwareReader>();
             _hardware.Setup(reader => reader.Read(It.IsAny<HardwareKind>())).Returns([]);
             _counters = new Mock<ICounterReader>();
@@ -136,6 +138,42 @@ namespace ComputerDiagnostics.Tests
         }
 
         [Test]
+        public void Processes_AreSortedAndCountedByName()
+        {
+            Running("System", "svchost.exe", "My Tool.exe", "chrome.exe", "Svchost.exe", "svchost.exe");
+
+            Line(Processes()).Should().Be("PROC count=6 names=chrome.exe|My Tool.exe|Svchost.exe*3|System");
+        }
+
+        [Test]
+        public void Processes_GiveTheSameTextInAnyOrder()
+        {
+            Running("b.exe", "a.exe", "A.exe");
+            var first = Line(Processes());
+            Running("A.exe", "b.exe", "a.exe");
+
+            Line(Processes()).Should().Be(first);
+        }
+
+        [Test]
+        public void Processes_WhenTheyCannotBeListed_ReportNotAvailable()
+        {
+            _processes.Setup(reader => reader.ReadFileNames()).Returns((IReadOnlyList<string>?)null);
+
+            Line(Processes()).Should().Be("PROC count=n/a names=n/a");
+        }
+
+        [Test]
+        public void Processes_AreReadFromWindowsAsFileNames()
+        {
+            var current = Path.GetFileName(Environment.ProcessPath)!;
+
+            var names = new WindowsProcessReader().ReadFileNames();
+
+            names.Should().ContainEquivalentOf(current).And.NotContain("[System Process]");
+        }
+
+        [Test]
         public void Storage_ReadsTheSystemDisk()
         {
             var drive = Path.GetPathRoot(Environment.SystemDirectory)!.TrimEnd('\\');
@@ -193,6 +231,11 @@ namespace ComputerDiagnostics.Tests
         private CpuCollector Cpu() => new(_hardware.Object, _counters.Object, _driver.Object, Switches());
 
         private StorageCollector Storage() => new(_drives.Object, _counters.Object, Switches());
+
+        private ProcessCollector Processes() => new(_processes.Object, Switches());
+
+        private void Running(params string[] names) =>
+            _processes.Setup(reader => reader.ReadFileNames()).Returns(names);
 
         private void InstallDriver() =>
             _driver.SetupGet(driver => driver.InstalledVersion).Returns(new Version(2, 2, 0));

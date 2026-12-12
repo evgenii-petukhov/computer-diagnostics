@@ -4,12 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Purpose and current state
 
-A headless Windows service (.NET 10 worker) that logs hardware readings every 15 seconds, to
-diagnose unpredictable BSODs on the owner's laptop.
+A headless Windows service (.NET 10 worker) that logs hardware readings and the running processes
+every 15 seconds, to diagnose unpredictable BSODs on the owner's laptop.
 
-Three features are implemented under `specs/`: `001-hardware-logging/`, `002-pawnio-sensors/` and
-`003-merge-log-lines/`. A later one overrides an earlier one where they differ; 003 defines the
-current lines (`CPU`, `MEM`, `SSD`, `dGPU`).
+Four features are implemented under `specs/`: `001-hardware-logging/`, `002-pawnio-sensors/`,
+`003-merge-log-lines/` and `004-process-list/`. A later one overrides an earlier one where they
+differ. The lines are `CPU`, `MEM`, `SSD`, `dGPU` (003) and `PROC` (004).
 
 ## Commands
 
@@ -48,7 +48,8 @@ that shape the code:
   writes them. The registration order in `Program.cs` is the order of the lines.
 - Hardware access sits behind `IHardwareReader` (LibreHardwareMonitor: processor and dedicated GPU),
   `ICounterReader` (performance counters), `IDriveTemperatureReader` (Windows drive query),
-  `IMemoryReader` (Windows memory status), `IDriverStatus` (PawnIO) and `IEventLogReader`, so it can
+  `IMemoryReader` (Windows memory status), `IProcessReader` (Windows process snapshot),
+  `IDriverStatus` (PawnIO) and `IEventLogReader`, so it can
   be replaced by mocks (NUnit, Moq, FluentAssertions 7.x).
 - `CpuCollector` chooses its fields once, at startup, by whether PawnIO is installed.
 - LibreHardwareMonitor measures load since the previous refresh, so only one collector may read each

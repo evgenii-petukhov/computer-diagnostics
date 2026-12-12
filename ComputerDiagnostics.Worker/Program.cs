@@ -37,11 +37,13 @@ builder.Services.AddSingleton<ICounterReader, PerformanceCounterReader>();
 builder.Services.AddSingleton<IDriveTemperatureReader, WindowsDriveTemperatureReader>();
 builder.Services.AddSingleton<IDriverStatus, PawnIoStatus>();
 builder.Services.AddSingleton<IMemoryReader, WindowsMemoryReader>();
+builder.Services.AddSingleton<IProcessReader, WindowsProcessReader>();
 // The registration order is the order of the lines in each sample.
 builder.Services.AddSingleton<IDataCollector, CpuCollector>();
 builder.Services.AddSingleton<IDataCollector, MemoryCollector>();
 builder.Services.AddSingleton<IDataCollector, StorageCollector>();
 builder.Services.AddSingleton<IDataCollector, DedicatedGpuCollector>();
+builder.Services.AddSingleton<IDataCollector, ProcessCollector>();
 builder.Services.AddSingleton<IEventLogReader, WindowsEventLogReader>();
 builder.Services.AddSingleton<PreviousBsodLookup>();
 // Hosted services start in this order.

@@ -10,6 +10,11 @@ namespace ComputerDiagnostics.Worker
 
         private static string Format(Reading reading)
         {
+            if (reading.Text is { } text)
+            {
+                return $"{reading.Name}={text}";
+            }
+
             if (reading.Value is not { } value)
             {
                 return $"{reading.Name}=n/a";

@@ -1,7 +1,7 @@
 namespace ComputerDiagnostics.Worker.Collectors
 {
-    /// <summary>A null value means the reading is not available.</summary>
-    public sealed record Reading(string Name, float? Value, string Unit);
+    /// <summary>A reading with neither a value nor a text is not available.</summary>
+    public sealed record Reading(string Name, float? Value, string Unit, string? Text = null);
 
     public interface IDataCollector
     {
