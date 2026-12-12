@@ -1,8 +1,8 @@
 # Computer Diagnostics
 
-A Windows service without a UI that logs hardware readings and the running processes every 15
-seconds, to help find out why a laptop shows a BSOD. Every line is flushed to the physical disk as it
-is written, so what was logged before a crash survives it.
+A Windows service without a UI that logs hardware readings, the running processes and Docker
+containers every 15 seconds, to help find out why a laptop shows a BSOD. Every line is flushed to
+the physical disk as it is written, so what was logged before a crash survives it.
 
 ## What is logged
 
@@ -13,6 +13,7 @@ is written, so what was logged before a crash survives it.
 | `SSD` | Temperature, activity and response time of the system drive |
 | `dGPU` | Temperature, hot spot temperature |
 | `PROC` | Number of running processes and their file names |
+| `DOCK` | Number of running Docker containers, and their names and images |
 
 Without the [PawnIO](https://pawnio.eu) driver the `CPU` line holds other readings, see
 [Sensor driver](#sensor-driver).
@@ -26,10 +27,15 @@ the sensors found and the stop code of the previous BSOD.
 2026-12-07 14:03:15.161 +01:00 [INF] SSD  temp=39C activity=0.8% responseTime=0.11ms
 2026-12-07 14:03:15.204 +01:00 [INF] dGPU temp=44C hotSpot=48C
 2026-12-07 14:03:15.211 +01:00 [INF] PROC count=9 names=chrome.exe*3|explorer.exe|My Tool.exe|svchost.exe*3|System
+2026-12-07 14:03:15.320 +01:00 [INF] DOCK count=2 names=cache(redis:7)|web(nginx:latest)
 ```
 
 In the `PROC` line, names are separated by `|` and sorted, and `chrome.exe*3` stands for three
 processes with that name.
+
+In the `DOCK` line, each running container is written as `name(image)`. `count=0` means that Docker
+answered and no container is running; `n/a` means that it could not be asked, usually because it is
+not running. The service does not start Docker, and gives up on an answer after 5 seconds.
 
 ## Sensor driver
 
@@ -57,7 +63,9 @@ installed it.
 - `tempZone`, logged without PawnIO, is a temperature zone defined by the firmware, not a CPU core
   temperature. On the machine this was built for it barely changes under load.
 - Memory module temperature is not logged: the machine this was built for reports none.
-- A spike between two samples is not recorded, nor is a process that starts and ends between them.
+- A spike between two samples is not recorded, nor is a process or container that starts and ends
+  between them.
+- A Docker engine installed inside a WSL distribution, without Docker Desktop, is not queried.
 - If the log folder cannot be written to, the service keeps running without logging.
 - A sensor read that hangs stops further sampling.
 - A crash while a line is being read loses that line and the ones after it in that sample.
@@ -91,7 +99,8 @@ There is one file per hour and only the newest two are kept.
 to two more hours of logging. Copy the dump file from `C:\Windows\Minidump` as well: it usually says
 more about the cause than the readings do.
 
-To see which processes started or ended between the last two samples of a log file:
+To see which processes started or ended between the last two samples of a log file (for containers,
+replace `PROC` with `DOCK`):
 
 ```powershell
 $lines = @(Select-String -Path <log file> -Pattern ' PROC count=\d' | Select-Object -Last 2)
@@ -115,7 +124,8 @@ Edit `C:\Program Files\ComputerDiagnostics\appsettings.json` as administrator, t
 | `Diagnostics:Indicators:*` | `true` | `true` or `false` |
 
 There is one indicator per quantity, so `Cpu:Temperature` covers both `maxTemp` and `tempZone`. A
-switched-off indicator is neither read nor logged. `Processes` switches the `PROC` line.
+switched-off indicator is neither read nor logged. `Processes` switches the `PROC` line and
+`DockerContainers` the `DOCK` line.
 
 The service does not start if a settings file is not valid JSON, has an unknown section or key, or
 has a value that is not allowed. The reason is written to the default log folder.
@@ -133,5 +143,6 @@ A console run writes to the log file, not to the console.
 The project follows spec-driven development with [GitHub Spec Kit](https://github.com/github/spec-kit).
 The service is specified in [specs/001-hardware-logging](specs/001-hardware-logging/spec.md), changed
 by [002-pawnio-sensors](specs/002-pawnio-sensors/spec.md),
-[003-merge-log-lines](specs/003-merge-log-lines/spec.md) and
-[004-process-list](specs/004-process-list/spec.md), the later ones taking precedence.
+[003-merge-log-lines](specs/003-merge-log-lines/spec.md),
+[004-process-list](specs/004-process-list/spec.md) and
+[005-docker-containers](specs/005-docker-containers/spec.md), the later ones taking precedence.
