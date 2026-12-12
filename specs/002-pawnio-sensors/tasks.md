@@ -34,7 +34,7 @@ for review.
 ## Phase 3: Polish
 
 - [X] T011 Record the results in `research.md`
-- [ ] T012 [P] Update `README.md` and `CLAUDE.md` (lines logged, PawnIO, new interface, hardware constraints)
+- [X] T012 [P] Update `README.md` and `CLAUDE.md` (lines logged, PawnIO, new interface, hardware constraints)
 
 **Checkpoint 3**: Documents match the service. Stop for final review.
 

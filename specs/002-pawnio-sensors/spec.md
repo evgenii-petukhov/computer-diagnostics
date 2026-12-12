@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-12
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "Retrieve the information missing in the log file, such as max CPU
 temperature, voltage, frequency and load across cores, SSD temperature, and memory usage. Use the
