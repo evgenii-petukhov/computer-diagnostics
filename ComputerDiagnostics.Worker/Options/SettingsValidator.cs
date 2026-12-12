@@ -23,6 +23,15 @@ namespace ComputerDiagnostics.Worker.Options
                 errors.Add($"'Diagnostics:LogDirectory' must be null or a full path, but is '{diagnostics.LogDirectory}'.");
             }
 
+            if (diagnostics.BsodLog is null)
+            {
+                errors.Add("'Diagnostics:BsodLog' must not be null.");
+            }
+            else if (diagnostics.BsodLog.Minutes is < 1 or > 60)
+            {
+                errors.Add($"'Diagnostics:BsodLog:Minutes' must be from 1 to 60, but is {diagnostics.BsodLog.Minutes}.");
+            }
+
             var indicators = diagnostics.Indicators;
 
             if (indicators is null)

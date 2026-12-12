@@ -2,7 +2,8 @@
 
 A Windows service without a UI that logs hardware readings, the running processes and Docker
 containers every 15 seconds, to help find out why a laptop shows a BSOD. Every line is flushed to
-the physical disk as it is written, so what was logged before a crash survives it.
+the physical disk as it is written, so what was logged before a crash survives it. The last readings
+before each BSOD are also kept permanently, in [the BSOD log](#the-bsod-log).
 
 ## What is logged
 
@@ -69,6 +70,8 @@ installed it.
 - If the log folder cannot be written to, the service keeps running without logging.
 - A sensor read that hangs stops further sampling.
 - A crash while a line is being read loses that line and the ones after it in that sample.
+- The BSOD log only has crashes for which Windows records a stop code. A power cut, a forced
+  power-off or a hang gets no entry, and neither does a crash so severe that no code is saved.
 
 ## Install
 
@@ -91,13 +94,34 @@ To remove it, run `.\scripts\uninstall.ps1` as administrator. The logs are kept.
 Logs are in `C:\ProgramData\ComputerDiagnostics\logs`. `ProgramData` is a hidden folder, so paste
 the path into Explorer's address bar.
 
-There is one file per hour and only the newest two are kept.
+There is one file per hour and only the newest two are kept. `bsod.log`, in the same folder, is never
+deleted.
+
+### The BSOD log
+
+When the service starts after a BSOD, it adds one entry to `bsod.log`: the stop code, the times, and
+the lines of the last 2 minutes logged before the crash.
+
+```
+=== BSOD 0x000000D1 | recorded 2026-12-14 21:07:40 +01:00 | restarted 2026-12-14 21:07:12 +01:00 | id 2026-12-14T20:07:12Z ===
+=== Last 2 minutes logged before the crash ===
+2026-12-14 21:06:45.002 +01:00 [INF] CPU  maxTemp=71C maxVoltage=1.21V maxFreq=4208MHz maxLoad=88.0%
+...
+=== END ===
+```
+
+Restarting the service does not repeat an entry. Crashes that Windows still has on record from
+before are added too, without readings if their hourly files are gone. To list the crashes:
+
+```powershell
+Select-String -Path C:\ProgramData\ComputerDiagnostics\logs\bsod.log -Pattern '^=== BSOD'
+```
 
 ### After a BSOD
 
-**Copy the log folder soon after restarting.** The file that covers the crash is deleted after one
-to two more hours of logging. Copy the dump file from `C:\Windows\Minidump` as well: it usually says
-more about the cause than the readings do.
+**To see more than the BSOD log holds, copy the log folder soon after restarting.** The hourly file
+that covers the crash is deleted after one to two more hours of logging. Copy the dump file from
+`C:\Windows\Minidump` as well: it usually says more about the cause than the readings do.
 
 To see which processes started or ended between the last two samples of a log file (for containers,
 replace `PROC` with `DOCK`):
@@ -122,6 +146,8 @@ Edit `C:\Program Files\ComputerDiagnostics\appsettings.json` as administrator, t
 | `Diagnostics:RetainedFileCount` | 2 | 1 to 168 |
 | `Diagnostics:LogDirectory` | `null` (the folder above) | `null` or a full path |
 | `Diagnostics:Indicators:*` | `true` | `true` or `false` |
+| `Diagnostics:BsodLog:Enabled` | `true` | `true` or `false` |
+| `Diagnostics:BsodLog:Minutes` | 2 | 1 to 60 |
 
 There is one indicator per quantity, so `Cpu:Temperature` covers both `maxTemp` and `tempZone`. A
 switched-off indicator is neither read nor logged. `Processes` switches the `PROC` line and
@@ -144,5 +170,6 @@ The project follows spec-driven development with [GitHub Spec Kit](https://githu
 The service is specified in [specs/001-hardware-logging](specs/001-hardware-logging/spec.md), changed
 by [002-pawnio-sensors](specs/002-pawnio-sensors/spec.md),
 [003-merge-log-lines](specs/003-merge-log-lines/spec.md),
-[004-process-list](specs/004-process-list/spec.md) and
-[005-docker-containers](specs/005-docker-containers/spec.md), the later ones taking precedence.
+[004-process-list](specs/004-process-list/spec.md),
+[005-docker-containers](specs/005-docker-containers/spec.md) and
+[006-bsod-log](specs/006-bsod-log/spec.md), the later ones taking precedence.

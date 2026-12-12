@@ -7,10 +7,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A headless Windows service (.NET 10 worker) that logs hardware readings, the running processes and
 Docker containers every 15 seconds, to diagnose unpredictable BSODs on the owner's laptop.
 
-Five features are implemented under `specs/`: `001-hardware-logging/`, `002-pawnio-sensors/`,
-`003-merge-log-lines/`, `004-process-list/` and `005-docker-containers/`. A later one overrides an
-earlier one where they differ. The lines are `CPU`, `MEM`, `SSD`, `dGPU` (003), `PROC` (004) and
-`DOCK` (005).
+Six features are implemented under `specs/`: `001-hardware-logging/`, `002-pawnio-sensors/`,
+`003-merge-log-lines/`, `004-process-list/`, `005-docker-containers/` and `006-bsod-log/`. A later one
+overrides an earlier one where they differ. The lines are `CPU`, `MEM`, `SSD`, `dGPU` (003), `PROC`
+(004) and `DOCK` (005). The permanent `bsod.log` (006) holds the last of them before each BSOD.
 
 ## Commands
 
@@ -41,9 +41,15 @@ The project uses GitHub Spec Kit (`/speckit-*` skills). Principles are in
 
 ## Architecture
 
-Details are in the `plan.md` of each spec. `Program.cs` loads and validates the settings, writes
-the start entry, then runs two hosted services in order: `StartupReport` and `Worker`. The points
-that shape the code:
+Details are in the `plan.md` of each spec. `Program.cs` loads and validates the settings, captures
+the end of earlier sessions from the hourly logs, writes the start entry, then runs three hosted
+services in order: `StartupReport`, `BsodRecorder` and `Worker`. The points that shape the code:
+
+- `CapturedLines.Take` must stay before `LogSetup.CreateLogger`: the first line the logger writes
+  deletes old hourly files.
+- `CrashFinder` assigns crash events to Windows sessions (one crash per boot), and `BsodLog` skips a
+  boot it already holds. `BsodRecorder` runs at start and five minutes later, and replaces `bsod.log`
+  atomically.
 
 - One `IDataCollector` per log line, not per metric. Collectors return readings; only `Worker`
   writes them. The registration order in `Program.cs` is the order of the lines.

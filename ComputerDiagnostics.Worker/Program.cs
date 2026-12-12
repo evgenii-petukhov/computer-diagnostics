@@ -1,5 +1,6 @@
 using ComputerDiagnostics.Worker;
 using ComputerDiagnostics.Worker.Collectors;
+using ComputerDiagnostics.Worker.Crashes;
 using ComputerDiagnostics.Worker.Hardware;
 using ComputerDiagnostics.Worker.Logging;
 using ComputerDiagnostics.Worker.Options;
@@ -26,8 +27,12 @@ catch (SettingsException exception)
 builder.Services.AddWindowsService(options => options.ServiceName = "ComputerDiagnostics");
 builder.Services.AddSingleton(Options.Create(settings.Sampling));
 builder.Services.AddSingleton(Options.Create(settings.Diagnostics));
+var logDirectory = settings.Diagnostics.LogDirectory ?? LogSetup.DefaultDirectory;
+// Before the logger, which deletes old files when it opens one.
+var captured = CapturedLines.Take(
+    new CrashFinder(new WindowsEventLogReader()), logDirectory, settings.Diagnostics.BsodLog);
 var logger = LogSetup.CreateLogger(
-    settings.Diagnostics.LogDirectory ?? LogSetup.DefaultDirectory,
+    logDirectory,
     settings.Diagnostics.RetainedFileCount);
 // Written here, before any hardware is touched, so that every start leaves a trace.
 logger.Information(StartupReport.StartEntry);
@@ -48,8 +53,12 @@ builder.Services.AddSingleton<IDataCollector, ProcessCollector>();
 builder.Services.AddSingleton<IDataCollector, ContainerCollector>();
 builder.Services.AddSingleton<IEventLogReader, WindowsEventLogReader>();
 builder.Services.AddSingleton<PreviousBsodLookup>();
+builder.Services.AddSingleton<CrashFinder>();
+builder.Services.AddSingleton(captured);
+builder.Services.AddSingleton(new BsodLog(logDirectory));
 // Hosted services start in this order.
 builder.Services.AddHostedService<StartupReport>();
+builder.Services.AddHostedService<BsodRecorder>();
 builder.Services.AddHostedService<Worker>();
 
 builder.Build().Run();
