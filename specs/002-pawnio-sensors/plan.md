@@ -1,0 +1,77 @@
+# Implementation Plan: Missing Readings
+
+**Branch**: `002-pawnio-sensors` | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
+
+## Summary
+
+Three new collectors add the `CPU+`, `MEM+` and `SSD+` lines after the existing ones.
+`IntegratedGpuCollector` is deleted; the other existing collectors are not edited.
+
+## Technical Context
+
+As in [001](../001-hardware-logging/plan.md). No new NuGet packages. New optional prerequisite:
+the PawnIO driver.
+
+## Constitution Check
+
+| Principle | How the plan meets it |
+|-----------|-----------------------|
+| I. Spec First | No code until the spec is approved |
+| II. Evidence Survives a Crash | One flushed line per collector; new lines last |
+| III. Honest Readings | `n/a` when missing |
+| IV. Small Footprint | The owner has decided to use PawnIO; switched-off readings are not queried |
+| V. Testable Without Hardware | New drive temperature interface; collectors return data |
+
+No violations.
+
+## Design
+
+### Collectors
+
+`IntegratedGpuCollector`, its registration and its tests are removed. The new collectors are
+registered after `DedicatedGpuCollector`, in this order:
+
+| Collector | Line | Readings | Source |
+|-----------|------|----------|--------|
+| `CpuCoreCollector` | `CPU+` | `maxTemp` | LHM temperature `Core Max` |
+| | | `maxVoltage` | Highest LHM voltage named `CPU Core...` |
+| | | `maxFreq` | Highest LHM clock named `CPU Core #...` |
+| | | `maxLoad` | LHM load `CPU Core Max` |
+| `MemoryUsageCollector` | `MEM+` | `load` | LHM `Total Memory` load `Memory` |
+| | | `temp` | Highest LHM module temperature, not a limit |
+| `DriveTemperatureCollector` | `SSD+` | `temp` | `IDriveTemperatureReader` |
+
+`CpuCoreCollector` primes the load read, as the existing CPU collector does.
+
+### Obsolete setting
+
+Unknown keys stop the service, and updates keep the installed `appsettings.json`. The
+`IntegratedGpu` options therefore stay in `IndicatorOptions`, marked as ignored, and are removed
+only from the repository's `appsettings.json`. The test that compares the file with the class
+defaults allows for this one section.
+
+### Hardware access
+
+- `HardwareKind` gains `CpuCores` and `Memory`. `CpuCores` opens its own CPU session (see
+  [research.md](research.md)). `Memory` skips the `Virtual Memory` device.
+- `SensorKind` gains `Voltage` and `Clock`.
+
+```csharp
+public interface IDriveTemperatureReader   // the only code that queries drive properties
+{
+    float? Read(int driveNumber);          // null if the drive does not report one
+}
+```
+
+The implementation opens `\\.\PhysicalDrive<n>` with no access rights and sends
+`IOCTL_STORAGE_QUERY_PROPERTY` for `StorageDeviceTemperatureProperty`. The drive number comes from
+the system disk's counter instance (`0 C:` gives 0).
+
+### Startup report
+
+Adds `PawnIO: <version>` or `PawnIO: not installed`, through a small interface so that it can be
+tested.
+
+### Deployment
+
+PawnIO is installed by hand, then the service is restarted. Scripts are unchanged.
