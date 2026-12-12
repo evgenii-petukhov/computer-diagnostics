@@ -20,8 +20,8 @@ verified. Commit only after the owner approves.
 
 ## Phase 2: Documents and installed service
 
-- [ ] T006 Update `README.md`, with the analysis commands, and `CLAUDE.md`
-- [ ] T007 The owner updates the installed service and runs quickstart check 4
+- [X] T006 Update `README.md`, with the analysis commands, and `CLAUDE.md`
+- [X] T007 The owner updates the installed service and runs quickstart check 4
 
 **Checkpoint 2**: The installed log has the `PROC` line. Stop for final review.
 

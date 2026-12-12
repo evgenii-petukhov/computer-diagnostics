@@ -22,3 +22,11 @@ grouped against 3.7 KB with every instance.
 
 **Rejected**: logging only the changes since the previous sample. It is smaller, but the state before
 a crash would have to be rebuilt from earlier lines, possibly from a deleted file.
+
+## Acceptance results (2026-12-12)
+
+- Tests: 78 passed.
+- Console run, not elevated: `count` equalled the number `Get-Process` reported (272); a program
+  started during the run appeared in the next sample; the line was about 1.7 KB.
+- Installed service: the owner ran the quickstart checks and they passed. The log had `PROC` lines of
+  about 1.7 KB and no errors or warnings.

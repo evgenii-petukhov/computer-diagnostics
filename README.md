@@ -1,8 +1,8 @@
 # Computer Diagnostics
 
-A Windows service without a UI that logs hardware readings every 15 seconds, to help find out why a
-laptop shows a BSOD. Every line is flushed to the physical disk as it is written, so the readings
-before a crash survive it.
+A Windows service without a UI that logs hardware readings and the running processes every 15
+seconds, to help find out why a laptop shows a BSOD. Every line is flushed to the physical disk as it
+is written, so what was logged before a crash survives it.
 
 ## What is logged
 
@@ -12,6 +12,7 @@ before a crash survive it.
 | `MEM` | Usage |
 | `SSD` | Temperature, activity and response time of the system drive |
 | `dGPU` | Temperature, hot spot temperature |
+| `PROC` | Number of running processes and their file names |
 
 Without the [PawnIO](https://pawnio.eu) driver the `CPU` line holds other readings, see
 [Sensor driver](#sensor-driver).
@@ -24,7 +25,11 @@ the sensors found and the stop code of the previous BSOD.
 2026-12-07 14:03:15.138 +01:00 [INF] MEM  load=49.1%
 2026-12-07 14:03:15.161 +01:00 [INF] SSD  temp=39C activity=0.8% responseTime=0.11ms
 2026-12-07 14:03:15.204 +01:00 [INF] dGPU temp=44C hotSpot=48C
+2026-12-07 14:03:15.211 +01:00 [INF] PROC count=9 names=chrome.exe*3|explorer.exe|My Tool.exe|svchost.exe*3|System
 ```
+
+In the `PROC` line, names are separated by `|` and sorted, and `chrome.exe*3` stands for three
+processes with that name.
 
 ## Sensor driver
 
@@ -52,7 +57,7 @@ installed it.
 - `tempZone`, logged without PawnIO, is a temperature zone defined by the firmware, not a CPU core
   temperature. On the machine this was built for it barely changes under load.
 - Memory module temperature is not logged: the machine this was built for reports none.
-- A spike between two samples is not recorded.
+- A spike between two samples is not recorded, nor is a process that starts and ends between them.
 - If the log folder cannot be written to, the service keeps running without logging.
 - A sensor read that hangs stops further sampling.
 - A crash while a line is being read loses that line and the ones after it in that sample.
@@ -86,6 +91,17 @@ There is one file per hour and only the newest two are kept.
 to two more hours of logging. Copy the dump file from `C:\Windows\Minidump` as well: it usually says
 more about the cause than the readings do.
 
+To see which processes started or ended between the last two samples of a log file:
+
+```powershell
+$lines = @(Select-String -Path <log file> -Pattern ' PROC count=\d' | Select-Object -Last 2)
+$before, $after = $lines | ForEach-Object { , (($_.Line -split 'names=', 2)[1] -split '\|') }
+Compare-Object $before $after
+```
+
+`<=` marks an entry of the earlier sample only, `=>` of the later one only. A changed number of
+processes with the same name shows as both.
+
 ## Configuration
 
 Edit `C:\Program Files\ComputerDiagnostics\appsettings.json` as administrator, then run
@@ -99,7 +115,7 @@ Edit `C:\Program Files\ComputerDiagnostics\appsettings.json` as administrator, t
 | `Diagnostics:Indicators:*` | `true` | `true` or `false` |
 
 There is one indicator per quantity, so `Cpu:Temperature` covers both `maxTemp` and `tempZone`. A
-switched-off indicator is neither read nor logged.
+switched-off indicator is neither read nor logged. `Processes` switches the `PROC` line.
 
 The service does not start if a settings file is not valid JSON, has an unknown section or key, or
 has a value that is not allowed. The reason is written to the default log folder.
@@ -116,5 +132,6 @@ A console run writes to the log file, not to the console.
 
 The project follows spec-driven development with [GitHub Spec Kit](https://github.com/github/spec-kit).
 The service is specified in [specs/001-hardware-logging](specs/001-hardware-logging/spec.md), changed
-by [002-pawnio-sensors](specs/002-pawnio-sensors/spec.md) and
-[003-merge-log-lines](specs/003-merge-log-lines/spec.md), the later ones taking precedence.
+by [002-pawnio-sensors](specs/002-pawnio-sensors/spec.md),
+[003-merge-log-lines](specs/003-merge-log-lines/spec.md) and
+[004-process-list](specs/004-process-list/spec.md), the later ones taking precedence.
