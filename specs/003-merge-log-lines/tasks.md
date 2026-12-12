@@ -10,11 +10,11 @@ verified. Commit only after the owner approves.
 
 ## Phase 1: Merge the lines (US1)
 
-- [ ] T001 Add `IMemoryReader` and `WindowsMemoryReader` in `ComputerDiagnostics.Worker/Hardware/`
-- [ ] T002 Merge, rename and delete the collectors as in `plan.md`, and update the registrations in `ComputerDiagnostics.Worker/Program.cs`, including the CPU fallback
-- [ ] T003 Remove `Memory:Temperature` from `ComputerDiagnostics.Worker/Options/IndicatorOptions.cs` and `appsettings.json`
-- [ ] T004 Remove the unused hardware kinds, `PerSampleHardwareReader` and `ISampleBoundary`
-- [ ] T005 Update the tests in `ComputerDiagnostics.Tests/`, including the exact lines, their order and the CPU fallback
+- [X] T001 Add `IMemoryReader` and `WindowsMemoryReader` in `ComputerDiagnostics.Worker/Hardware/`
+- [X] T002 Merge, rename and delete the collectors as in `plan.md`, and update the registrations in `ComputerDiagnostics.Worker/Program.cs`, including the CPU fallback
+- [X] T003 Remove `Memory:Temperature` from `ComputerDiagnostics.Worker/Options/IndicatorOptions.cs` and `appsettings.json`
+- [X] T004 Remove the unused hardware kinds, `PerSampleHardwareReader` and `ISampleBoundary`
+- [X] T005 Update the tests in `ComputerDiagnostics.Tests/`, including the exact lines, their order and the CPU fallback
 
 **Checkpoint 1**: Tests pass and a console run shows quickstart checks 2-3. Stop for review.
 

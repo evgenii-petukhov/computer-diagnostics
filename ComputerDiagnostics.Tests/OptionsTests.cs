@@ -66,6 +66,7 @@ namespace ComputerDiagnostics.Tests
         [TestCase("""{ "Diagnostics": { "Indicators": { "Cpu": null } } }""", "Diagnostics:Indicators:Cpu")]
         [TestCase("""{ "Diagnostics": { "Indicators": { "Cpu": { "Voltage": "no" } } } }""", "Diagnostics:Indicators:Cpu:Voltage")]
         [TestCase("""{ "Diagnostics": { "Indicators": { "Cpu": { "Volts": true } } } }""", "Diagnostics:Indicators:Cpu:Volts")]
+        [TestCase("""{ "Diagnostics": { "Indicators": { "Memory": { "Temperature": true } } } }""", "Diagnostics:Indicators:Memory:Temperature")]
         public void Load_WithAnInvalidSetting_NamesIt(string json, string setting)
         {
             var load = () => Load(json);

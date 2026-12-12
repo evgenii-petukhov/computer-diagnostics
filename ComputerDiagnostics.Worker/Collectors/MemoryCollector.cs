@@ -1,15 +1,18 @@
+using ComputerDiagnostics.Worker.Hardware;
 using ComputerDiagnostics.Worker.Options;
 using Microsoft.Extensions.Options;
 
 namespace ComputerDiagnostics.Worker.Collectors
 {
-    public sealed class MemoryCollector(IOptions<DiagnosticsOptions> options) : IDataCollector
+    public sealed class MemoryCollector(IMemoryReader memory, IOptions<DiagnosticsOptions> options)
+        : IDataCollector
     {
+        private readonly MemoryIndicators _indicators = options.Value.Indicators.Memory;
+
         public string Component => "MEM";
 
-        public bool IsEnabled => options.Value.Indicators.Memory.Temperature;
+        public bool IsEnabled => _indicators.Utilization;
 
-        // Module temperature needs a sensor driver, which is not used.
-        public IReadOnlyList<Reading> Collect() => IsEnabled ? [new("temp", null, "C")] : [];
+        public IReadOnlyList<Reading> Collect() => IsEnabled ? [new("load", memory.ReadUsagePercent(), "%")] : [];
     }
 }

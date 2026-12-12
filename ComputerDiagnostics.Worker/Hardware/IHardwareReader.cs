@@ -3,9 +3,7 @@ namespace ComputerDiagnostics.Worker.Hardware
     public enum HardwareKind
     {
         Cpu,
-        Storage,
         DedicatedGpu,
-        Memory,
     }
 
     public enum SensorKind

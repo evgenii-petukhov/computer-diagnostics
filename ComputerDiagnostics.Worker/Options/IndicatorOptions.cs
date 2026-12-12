@@ -26,8 +26,6 @@ namespace ComputerDiagnostics.Worker.Options
 
     public sealed class MemoryIndicators
     {
-        public bool Temperature { get; set; } = true;
-
         public bool Utilization { get; set; } = true;
     }
 

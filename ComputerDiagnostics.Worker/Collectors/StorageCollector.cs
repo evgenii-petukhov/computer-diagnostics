@@ -4,29 +4,38 @@ using Microsoft.Extensions.Options;
 
 namespace ComputerDiagnostics.Worker.Collectors
 {
+    /// <summary>The drive that holds Windows. Using it keeps other drives out.</summary>
     public sealed class StorageCollector : IDataCollector
     {
-        private const string Disk = SystemDisk.Category;
+        private const string Disk = "PhysicalDisk";
         private const string IdleTime = "% Idle Time";
         private const string TransferTime = "Avg. Disk sec/Transfer";
 
-        private readonly IHardwareReader _hardware;
+        private readonly IDriveTemperatureReader _drives;
         private readonly ICounterReader _counters;
         private readonly SsdIndicators _indicators;
         private readonly string? _systemDisk;
+        private readonly int? _driveNumber;
 
-        public StorageCollector(IHardwareReader hardware, ICounterReader counters, IOptions<DiagnosticsOptions> options)
+        public StorageCollector(
+            IDriveTemperatureReader drives, ICounterReader counters, IOptions<DiagnosticsOptions> options)
         {
-            _hardware = hardware;
+            _drives = drives;
             _counters = counters;
             _indicators = options.Value.Indicators.Ssd;
 
-            if (!_indicators.Activity && !_indicators.ResponseTime)
+            if (!IsEnabled)
             {
                 return;
             }
 
-            _systemDisk = SystemDisk.Find(counters);
+            _systemDisk = FindSystemDisk(counters);
+
+            // The counter instance starts with the drive number.
+            if (int.TryParse(_systemDisk?.Split(' ')[0], out var number))
+            {
+                _driveNumber = number;
+            }
 
             // Prime the averaging counters so the first sample has values.
             if (_indicators.Activity)
@@ -42,11 +51,16 @@ namespace ComputerDiagnostics.Worker.Collectors
 
         public string Component => "SSD";
 
-        public bool IsEnabled => _indicators.Activity || _indicators.ResponseTime || _indicators.Temperature;
+        public bool IsEnabled => _indicators.Temperature || _indicators.Activity || _indicators.ResponseTime;
 
         public IReadOnlyList<Reading> Collect()
         {
             var readings = new List<Reading>();
+
+            if (_indicators.Temperature)
+            {
+                readings.Add(new("temp", _driveNumber is { } number ? _drives.Read(number) : null, "C"));
+            }
 
             if (_indicators.Activity)
             {
@@ -61,25 +75,19 @@ namespace ComputerDiagnostics.Worker.Collectors
                 readings.Add(new("responseTime", ReadDisk(TransferTime) * 1000, "ms"));
             }
 
-            if (_indicators.Temperature)
-            {
-                readings.Add(new("temp", ReadTemperature(), "C"));
-            }
-
             return readings;
+        }
+
+        /// <summary>The counter instance of the system disk, named like "0 C:", or null.</summary>
+        private static string? FindSystemDisk(ICounterReader counters)
+        {
+            var systemDrive = Path.GetPathRoot(Environment.SystemDirectory)!.TrimEnd('\\');
+
+            return counters.GetInstances(Disk)
+                .FirstOrDefault(instance => instance.Split(' ').Contains(systemDrive, StringComparer.OrdinalIgnoreCase));
         }
 
         private float? ReadDisk(string counter) =>
             _systemDisk is null ? null : _counters.Read(Disk, counter, _systemDisk);
-
-        private float? ReadTemperature()
-        {
-            var sensors = _hardware.Read(HardwareKind.Storage);
-
-            // Drives name their main sensor differently. Others, such as limits, are ignored.
-            return sensors.Max(SensorKind.Temperature, "Composite Temperature")
-                ?? sensors.Max(SensorKind.Temperature, "Temperature")
-                ?? sensors.Max(SensorKind.Temperature, "Temperature #1");
-        }
     }
 }
