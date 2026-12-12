@@ -5,7 +5,8 @@
 ## Summary
 
 Three new collectors add the `CPU+`, `MEM+` and `SSD+` lines after the existing ones.
-`IntegratedGpuCollector` is deleted; the other existing collectors are not edited.
+`IntegratedGpuCollector` is deleted. The other existing collectors behave as before; `StorageCollector`
+now shares the system disk lookup with the drive temperature.
 
 ## Technical Context
 
@@ -43,17 +44,17 @@ registered after `DedicatedGpuCollector`, in this order:
 
 `CpuCoreCollector` primes the load read, as the existing CPU collector does.
 
-### Obsolete setting
+### Removed setting
 
-Unknown keys stop the service, and updates keep the installed `appsettings.json`. The
-`IntegratedGpu` options therefore stay in `IndicatorOptions`, marked as ignored, and are removed
-only from the repository's `appsettings.json`. The test that compares the file with the class
-defaults allows for this one section.
+The `IntegratedGpu` options are removed. Unknown keys stop the service and updates keep the
+installed `appsettings.json`, so the owner deletes the section there when updating.
 
 ### Hardware access
 
-- `HardwareKind` gains `CpuCores` and `Memory`. `CpuCores` opens its own CPU session (see
-  [research.md](research.md)). `Memory` skips the `Virtual Memory` device.
+- `HardwareKind` gains `Memory`, which skips the `Virtual Memory` device.
+- `PerSampleHardwareReader` wraps the library reader and refreshes each kind once per sample, so
+  `CPU` and `CPU+` use the same read (see [research.md](research.md)). `Worker` marks the start of
+  each sample through `ISampleBoundary`.
 - `SensorKind` gains `Voltage` and `Clock`.
 
 ```csharp

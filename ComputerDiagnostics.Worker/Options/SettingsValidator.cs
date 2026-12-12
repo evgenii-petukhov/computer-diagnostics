@@ -36,7 +36,6 @@ namespace ComputerDiagnostics.Worker.Options
                 (nameof(indicators.Cpu), indicators.Cpu),
                 (nameof(indicators.Memory), indicators.Memory),
                 (nameof(indicators.Ssd), indicators.Ssd),
-                (nameof(indicators.IntegratedGpu), indicators.IntegratedGpu),
                 (nameof(indicators.DedicatedGpu), indicators.DedicatedGpu),
             ];
 

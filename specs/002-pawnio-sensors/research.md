@@ -10,7 +10,6 @@
 | LHM CPU voltage | No sensor listed |
 | LHM memory | `Total Memory` (`/ram`) and `Virtual Memory` (`/vram`), each with a `Memory` load. No module sensors |
 | LHM storage | No drive listed |
-| LHM integrated GPU | Power and D3D load only, no temperature |
 | Windows drive temperature query (`StorageDeviceTemperatureProperty`) | 44 C, no admin rights needed |
 
 ## Sources
@@ -25,11 +24,12 @@ be excluded, or the committed figure would be logged as usage.
 **CPU**: LibreHardwareMonitor. Maximum load needs no driver; temperature, voltage and frequency
 need PawnIO.
 
-## Separate library session for the new CPU readings
+## One CPU read per sample
 
-LibreHardwareMonitor computes load since the previous update of the same session. Reading the CPU
-twice per sample through one session would leave the second read with a window of milliseconds.
-The new readings therefore use their own session, and the existing `load` is unaffected.
+LibreHardwareMonitor computes load since the previous update. Updating the CPU twice per sample
+would leave the second update with a window of milliseconds. The reader therefore refreshes once per
+sample and both CPU lines use the result. **Alternative**: a second library session (reads the
+hardware twice and needs a second `HardwareKind`).
 
 ## PawnIO
 
@@ -41,6 +41,6 @@ LibreHardwareMonitor 0.9.6 exposes `PawnIo.IsInstalled` and `PawnIo.Version`.
 | Risk | Note |
 |------|------|
 | Values with PawnIO are unverified | Sensor names and availability are confirmed in Phase 2 |
-| Existing CPU line uses the driver too | Once installed, the library also reads the driver while refreshing the CPU for `load` |
+| Driver read before the `CPU` line | Once installed, the refresh for `load` also reads the driver sensors used by `CPU+`, so a crash there loses that sample |
 | Driver on a crashing machine | Note the install date, so a change in the crashes can be attributed |
-| Module sensors use the SMBus | `Memory:ModuleTemperature` switches this off |
+| Module sensors use the SMBus | With PawnIO installed, the library probes the modules when it opens the memory session, even with `Memory:Temperature` off. Only switching off both `Memory:Utilization` and `Memory:Temperature` avoids it. This falls short of FR-010; to be decided |

@@ -32,14 +32,22 @@ var logger = LogSetup.CreateLogger(
 // Written here, before any hardware is touched, so that every start leaves a trace.
 logger.Information(StartupReport.StartEntry);
 builder.Services.AddSerilog(logger, dispose: true);
-builder.Services.AddSingleton<IHardwareReader, LibreHardwareReader>();
+builder.Services.AddSingleton<LibreHardwareReader>();
+builder.Services.AddSingleton(services => new PerSampleHardwareReader(services.GetRequiredService<LibreHardwareReader>()));
+builder.Services.AddSingleton<IHardwareReader>(services => services.GetRequiredService<PerSampleHardwareReader>());
+builder.Services.AddSingleton<ISampleBoundary>(services => services.GetRequiredService<PerSampleHardwareReader>());
 builder.Services.AddSingleton<ICounterReader, PerformanceCounterReader>();
+builder.Services.AddSingleton<IDriveTemperatureReader, WindowsDriveTemperatureReader>();
+builder.Services.AddSingleton<IDriverStatus, PawnIoStatus>();
 // The registration order is the order of the lines in each sample.
 builder.Services.AddSingleton<IDataCollector, CpuCollector>();
 builder.Services.AddSingleton<IDataCollector, MemoryCollector>();
 builder.Services.AddSingleton<IDataCollector, StorageCollector>();
-builder.Services.AddSingleton<IDataCollector, IntegratedGpuCollector>();
 builder.Services.AddSingleton<IDataCollector, DedicatedGpuCollector>();
+// Added readings come last, so that a crash while reading them keeps the lines above.
+builder.Services.AddSingleton<IDataCollector, CpuCoreCollector>();
+builder.Services.AddSingleton<IDataCollector, MemoryUsageCollector>();
+builder.Services.AddSingleton<IDataCollector, DriveTemperatureCollector>();
 builder.Services.AddSingleton<IEventLogReader, WindowsEventLogReader>();
 builder.Services.AddSingleton<PreviousBsodLookup>();
 // Hosted services start in this order.

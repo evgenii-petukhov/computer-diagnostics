@@ -5,12 +5,15 @@ namespace ComputerDiagnostics.Worker.Hardware
         Cpu,
         Storage,
         DedicatedGpu,
+        Memory,
     }
 
     public enum SensorKind
     {
         Load,
         Temperature,
+        Voltage,
+        Clock,
     }
 
     public sealed record SensorValue(string Name, SensorKind Kind, float? Value);

@@ -40,6 +40,7 @@ namespace ComputerDiagnostics.Worker.Hardware
             var computer = new Computer
             {
                 IsCpuEnabled = kind == HardwareKind.Cpu,
+                IsMemoryEnabled = kind == HardwareKind.Memory,
                 IsStorageEnabled = kind == HardwareKind.Storage,
                 IsGpuEnabled = kind == HardwareKind.DedicatedGpu,
             };
@@ -52,6 +53,9 @@ namespace ComputerDiagnostics.Worker.Hardware
         private static bool Matches(IHardware hardware, HardwareKind kind) => kind switch
         {
             HardwareKind.Cpu => hardware.HardwareType == HardwareType.Cpu,
+            // Virtual memory reports the committed figure under the same sensor names.
+            HardwareKind.Memory => hardware.HardwareType == HardwareType.Memory
+                && hardware.Identifier.ToString() != "/vram",
             HardwareKind.Storage => hardware.HardwareType == HardwareType.Storage,
             HardwareKind.DedicatedGpu => hardware.HardwareType is HardwareType.GpuNvidia or HardwareType.GpuAmd,
             _ => false,
@@ -63,13 +67,9 @@ namespace ComputerDiagnostics.Worker.Hardware
 
             foreach (var sensor in hardware.Sensors)
             {
-                if (sensor.SensorType == SensorType.Load)
+                if (ToKind(sensor.SensorType) is { } sensorKind)
                 {
-                    values.Add(new SensorValue(sensor.Name, SensorKind.Load, sensor.Value));
-                }
-                else if (sensor.SensorType == SensorType.Temperature)
-                {
-                    values.Add(new SensorValue(sensor.Name, SensorKind.Temperature, sensor.Value));
+                    values.Add(new SensorValue(sensor.Name, sensorKind, sensor.Value));
                 }
             }
 
@@ -78,5 +78,14 @@ namespace ComputerDiagnostics.Worker.Hardware
                 Collect(subHardware, values);
             }
         }
+
+        private static SensorKind? ToKind(SensorType type) => type switch
+        {
+            SensorType.Load => SensorKind.Load,
+            SensorType.Temperature => SensorKind.Temperature,
+            SensorType.Voltage => SensorKind.Voltage,
+            SensorType.Clock => SensorKind.Clock,
+            _ => null,
+        };
     }
 }

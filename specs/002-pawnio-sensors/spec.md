@@ -66,7 +66,8 @@ the readings logged today.
 
 - The CPU readings that need PawnIO are `n/a` if the driver is missing or blocked.
 - A failure in a new reading does not stop the other lines.
-- A crash during a new reading does not lose the existing lines of that sample.
+- A crash during a new reading does not lose the existing lines of that sample. The processor is
+  the exception: it is read once for both CPU lines, before the first of them is written.
 
 ## Requirements *(mandatory)*
 
@@ -87,13 +88,14 @@ the readings logged today.
   reading. This replaces FR-023 of 001.
 - **FR-008**: The owner installs PawnIO. The service and its scripts MUST NOT install it.
 - **FR-009**: The startup report MUST state the PawnIO version, or that it is not installed.
-- **FR-010**: Each new reading MUST have its own switch, on by default, and a switched-off reading
-  MUST NOT be queried or logged.
+- **FR-010**: Each quantity MUST have one switch, on by default, which covers both the existing and
+  the new field for it. A switched-off quantity MUST NOT be queried or logged.
 - **FR-011**: Unavailable readings MUST be `n/a`, never 0.
 - **FR-012**: The system MUST keep working with memory integrity enabled.
 - **FR-013**: The `iGPU` line MUST NOT be logged. This removes FR-006 of 001.
-- **FR-014**: A settings file that still has the `IntegratedGpu` section MUST be accepted and the
-  section ignored, so that an installed service keeps starting after the update.
+- **FR-014**: Everything for the integrated graphics, including its settings section, MUST be
+  removed. A settings file that still has the section is invalid; the owner deletes it when
+  updating.
 
 ## Success Criteria *(mandatory)*
 

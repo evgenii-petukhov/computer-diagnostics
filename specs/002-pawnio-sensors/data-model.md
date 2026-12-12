@@ -1,20 +1,17 @@
 # Data Model: Missing Readings
 
-`Reading` is unchanged. New switches under `Diagnostics:Indicators`, all `true` by default, in the
-options classes and `appsettings.json`:
+`Reading` is unchanged. There is one switch per quantity under `Diagnostics:Indicators`, `true` by
+default, in the options classes and `appsettings.json`:
 
-| Switch | Reading |
-|--------|---------|
-| `Cpu:CoreTemperature` | `CPU+ maxTemp` |
-| `Cpu:CoreVoltage` | `CPU+ maxVoltage` |
-| `Cpu:CoreClock` | `CPU+ maxFreq` |
-| `Cpu:CoreLoad` | `CPU+ maxLoad` |
-| `Memory:Utilization` | `MEM+ load` |
-| `Memory:ModuleTemperature` | `MEM+ temp` |
-| `Ssd:DriveTemperature` | `SSD+ temp` |
+| Switch | Fields |
+|--------|--------|
+| `Cpu:Temperature` | `CPU tempZone`, `CPU+ maxTemp` |
+| `Cpu:Voltage` | `CPU voltage`, `CPU+ maxVoltage` |
+| `Cpu:Frequency` | `CPU freqAvg`, `CPU+ maxFreq` |
+| `Cpu:Utilization` | `CPU load`, `CPU+ maxLoad` |
+| `Memory:Temperature` | `MEM temp`, `MEM+ temp` |
+| `Memory:Utilization` (new) | `MEM+ load` |
+| `Ssd:Temperature` | `SSD temp`, `SSD+ temp` |
 
-`IntegratedGpu:Temperature` no longer does anything. It is removed from the repository's
-`appsettings.json` but still accepted in a settings file.
-
-The other existing switches keep controlling only the existing fields. An installed `appsettings.json`
-without the new keys gets the defaults.
+`Memory:Utilization` is the only new key; an installed `appsettings.json` without it gets the
+default. The `IntegratedGpu` section is removed, so it is now an unknown section.

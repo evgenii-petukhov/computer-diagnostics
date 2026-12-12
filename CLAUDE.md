@@ -42,7 +42,7 @@ Details are in `specs/001-hardware-logging/plan.md`. `Program.cs` loads and vali
 the start entry, then runs two hosted services in order: `StartupReport` and `Worker`. The points
 that shape the code:
 
-- One `IDataCollector` per component (CPU, memory, SSD, integrated GPU, dedicated GPU), not per
+- One `IDataCollector` per component (CPU, memory, SSD, dedicated GPU), not per
   metric. Collectors return readings; only `Worker` writes them.
 - Hardware access sits behind `IHardwareReader` (LibreHardwareMonitor) and
   `ICounterReader` (performance counters), and event log access behind
@@ -69,4 +69,4 @@ that shape the code:
   On this machine the zone barely moves under load, so it says little about CPU temperature.
 - The installed service runs as LocalSystem in session 0, so sensor behaviour seen in a
   non-elevated console run can differ.
-- SSD, memory and integrated GPU temperatures are unavailable, also to the installed service.
+- SSD and memory temperatures are unavailable to the `SSD` and `MEM` lines, also in the installed service.
